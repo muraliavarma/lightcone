@@ -179,6 +179,7 @@ export class Camera {
     const b = basis(this.yaw, this.pitch), focal = this.focal * dpr * this.tele, eye = add(this.F, b.f, -this.d), { r, u, f } = b;
     return { ...b, eye, d: this.scale, home: len(eye), tele: this.tele, focal, w, h, dpr, cover: 0,
       lift: clamp(Math.log(len(eye) / 0.03) / 2.6, 0, 1), // 0 in our own galaxy, where everything is true to scale, 1 once you are well out of it
+      hold: 0.08 * Math.max(1, Math.sqrt(h / w)), // see family() in photo.js; on an upright phone the galaxies have to share a narrow screen
       R: [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2]], proj: [focal / (w / 2), focal / (h / 2), ...this.shift] };
   }
 }

@@ -214,8 +214,8 @@ edge and following its corners.
 ## Components
 
 ### Signs
-Solid enamel, keyline, a name, a hook, a short story, then what to do next. A stop on the trail offers three places as rows
-(54px photo, name, hook), so that you know why you would go. Signs unroll downward once (0.42s) when the text changes, and
+Solid enamel, keyline, a name, a hook, a short story, then what to do next. A stop on the trail offers up to three places as rows
+(54px photo, 44px on phones, name, hook), so that you know why you would go. Only rows that fit whole are shown. Signs unroll downward once (0.42s) when the text changes, and
 fold to a plate just big enough for the name, which gives the picture the whole view. On phones the way on stays pinned to the bottom, under an
 ink line where the text scrolls beneath it.
 

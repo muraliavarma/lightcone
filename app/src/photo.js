@@ -19,8 +19,8 @@ const WHOLE = [0, 0, 1, 1];
 export const span = (p) => 2 * Math.tan(p.wide * rad / 2) * p.dist; // the photo's longer side in Mpc
 /** Distant galaxies are drawn larger than life so you can see what they are; nearby they shrink to true size. */
 export const grow = (size, z) => clamp((z / (4 * size)) ** 0.62, 1, 24);
-/** Our galaxy, Andromeda and Triangulum share one scale, so they can be compared. They hold their size on screen from 0.08 to 2 Mpc away. */
-export const family = (z, lift = 1) => 1 + (clamp(z / 0.08, 1, 24) - 1) * lift;
+/** Our galaxy, Andromeda and Triangulum share one scale, so they can be compared. They hold their size on screen from `hold` (0.08 Mpc) to 24 times as far away. */
+export const family = (z, hold, lift = 1) => 1 + (clamp(z / hold, 1, 24) - 1) * lift;
 
 /** Ask for a window of a survey, box = [left, bottom, right, top] in tangents from the middle of p, at px pixels per tangent. */
 export function slice(hips, p, box, px) {
@@ -91,7 +91,7 @@ export class Photos {
     for (const p of list) {
       const q = add(p.pos, v.eye, -1), z = dot(q, v.f), size = span(p);
       if (z <= 0) continue;
-      const big = p === focus ? 1 : 0, g = p.dist > 0.3 && p.dist < 1.2 ? family(z, v.lift) : p.dist > 0.02 ? 1 + (grow(size, z) - 1) * v.lift : 1, px = size * g / z * v.focal;
+      const big = p === focus ? 1 : 0, g = p.dist > 0.3 && p.dist < 1.2 ? family(z, v.hold, v.lift) : p.dist > 0.02 ? 1 + (grow(size, z) - 1) * v.lift : 1, px = size * g / z * v.focal;
       const x = dot(q, v.r) / z * v.proj[0] + v.proj[2], y = dot(q, v.u) / z * v.proj[1] + v.proj[3];
       const reach = px / Math.min(v.w, v.h) + 1;
       // From home the panorama already shows these, so a photo only takes over as you get closer.

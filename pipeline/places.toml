@@ -858,7 +858,7 @@ far = "330 Mly"
 wide = 0.42
 pic = "legacy"
 tags = ["big"]
-hook = "Where we first noticed that most of the universe is missing"
+hook = "Where we first noticed that most of the matter is missing"
 text = "In 1933 Fritz Zwicky measured how fast these galaxies move. They were going far too quickly: the cluster should have flown apart. Something unseen had to be holding it together. He called it dark matter, and we still don't know what it is."
 
 [[place]]

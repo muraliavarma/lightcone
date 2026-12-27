@@ -51,7 +51,7 @@ function resize() {
   scene?.resize(W, H);
   pins.pool.forEach(pins.fit);
   view = cam.view(W, H, dpr);
-  aimView();
+  sign.fit();
 }
 
 // ---------------------------------------------------------------- going places
@@ -94,7 +94,7 @@ async function visit(t, { speed = 1, jump = false } = {}) {
     const s = STOPS[t.i];
     if (!intro || t.i) sign.stop(t.i);
     to = { F: s.F, d: s.d, yaw: s.yaw, pitch: s.pitch };
-    if (s.fit && gl) { const f = free(); to.d *= clamp(s.fit * cam.focal / Math.min(f.w, f.h), 1, 1.6); }
+    if (s.fit && gl) { const f = free(); to.d *= clamp(s.fit * cam.focal / Math.min(f.w, f.h), 1, 2); }
     if (!t.i && was.pos) to = { F: s.F, d: s.d }; // coming home, keep facing where you came from
   } else if (t.kind === 'sky') to = { F: [0, 0, 0], d: HOME, yaw: t.ra, pitch: t.dec };
   else if (t.view) to = { F: t.pos.map((v) => v * (t.pull ?? 1)), d: t.view, yaw: t.face?.[0] ?? t.ra, pitch: t.face?.[1] ?? t.dec };

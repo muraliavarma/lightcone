@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T08:27:33.114Z",
+  "generatedAt": "2026-12-27T08:34:14.730Z",
   "title": "Design System: Lightcone",
   "extensions": {
     "colorMeta": {
@@ -389,6 +389,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "3b898beabf6828429fee89f7d81c9be7e221608a628e706cadb36d059b32b2e4"
+    "digest": "f1c03bcee4395ba0268c0e6a57066d5ededcb6dcb3b1c243a22be3cd883ff543"
   }
 }

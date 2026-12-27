@@ -17,13 +17,22 @@ export class Sign {
     this.el = $('#sign');
     this.words = $('#words');
     $('#fold').onclick = () => this.fold(!this.el.classList.contains('folded'));
+    document.fonts.ready.then(() => this.fit());
+  }
+
+  /** Show only as many rows as fit whole, then let the view know how much room is left. */
+  fit() {
+    const rows = [...this.words.querySelectorAll('.nears li')];
+    rows.forEach((li) => { li.hidden = false; });
+    while (rows.length && this.words.scrollHeight > this.words.clientHeight + 1) rows.pop().hidden = true;
+    this.onresize?.();
   }
 
   fold(yes) {
     this.el.classList.toggle('folded', yes);
     $('#fold').setAttribute('aria-expanded', !yes);
     $('#fold span').textContent = yes ? 'Show the sign' : 'Hide the sign';
-    this.onresize?.();
+    this.fit();
   }
 
   write(html, c) {
@@ -34,7 +43,7 @@ export class Sign {
     void this.words.offsetWidth; // restart the animation
     this.words.classList.add('turn');
     this.el.style.setProperty('--c', c || 'var(--here)');
-    this.onresize?.();
+    this.fit();
   }
 
   stop(i) {
@@ -129,7 +138,7 @@ export class Pins {
         return off < size * 0.42 && p.wide < focus.wide / 3 && Math.abs(p.dist / focus.dist - 1) < 0.35 ? { p, s: off } : null;
       }
       if (home) s = (FAMOUS.indexOf(p.id) + 1 || 60) / 60;
-      else if (p.dist < 0.1 !== cam.out < 0.3 || (cam.out < 2 && p.dist > 1.2)) return null; // first our galaxy, then its family, then everything
+      else if (p.dist < 0.1 !== cam.out < 0.17 || (cam.out < 2 && p.dist > 1.2)) return null; // first our galaxy, then its family, then everything
       else s = Math.abs(trail(p.dist) - t) * 3 + (off > cam.d * 1.6 ? 0.5 : 0) + (FAMOUS.includes(p.id) ? 0 : 0.12);
       return { p, s: s - (old.has(p) ? 0.02 : 0) }; // those already up have a slight edge, or they would flicker
     }).filter(Boolean).sort((a, b) => a.s - b.s).map((x) => x.p);
@@ -141,7 +150,7 @@ export class Pins {
     if (now > this.next) {
       this.next = now + 180;
       const small = v.w / v.dpr < 760, guess = small ? [132, 60] : [190, 78], taken = [...avoid], pick = [];
-      const list = [...(v.home > 3e-6 && !focus ? [this.you] : []), ...(quiet ? [] : only || this.rank(v, cam, focus))];
+      const list = [...(v.home > 3e-6 && !focus?.wide ? [this.you] : []), ...(quiet ? [] : only || this.rank(v, cam, focus))];
       for (const p of list) {
         const q = spot(p);
         if (!q || pick.length >= most) continue;
@@ -330,9 +339,9 @@ export class Atlas {
       if (s) hits.push([s + bonus, make]);
     };
     for (const p of this.places) {
-      const make = () => ({ href: p.id, name: p.name, text: p.hook, img: thumb(p), dist: p.dist });
+      const make = () => ({ href: p.id, name: p.name, text: p.hook, img: thumb(p), dist: p.dist }), where = constellation(this.sky, p.ra, p.dec);
       test(`${p.name} ${p.aka || ''}`, 15, make);
-      if (this.sky) test(constellation(this.sky, p.ra, p.dec), 1, make); // searching for Leo also finds what there is to see in it
+      test(where, 1, () => ({ ...make(), text: `In ${where}. ${p.hook}` })); // searching for Leo also finds what there is to see in it
       if (want.length > 3) test(p.hook + ' ' + p.text, -25, make);
       for (const a of (p.aka || '').match(/(NGC|IC) \d+/g) || []) known.add(a);
     }

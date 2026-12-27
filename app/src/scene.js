@@ -241,7 +241,7 @@ export class Scene {
       const star = L.unit === PC, prog = star ? p.star : p.web, u = this.common(v, L.unit, pick);
       u.uQ = L.meta.q || 1;
       u.uIds = pick ? 1 : 0;
-      if (star) Object.assign(u, { uLimit: o.limit, uMin: o.min, uGrow: family(v.home) });
+      if (star) Object.assign(u, { uLimit: o.limit, uMin: o.min, uGrow: family(v.home, v.hold) });
       else {
         bind(gl, 0, this.ramp);
         Object.assign(u, { uRamp: 0, uUnit: L.unit, uFar: o.far || 0, uSize: o.size, uWeight: o.weight, uFocus: [v.d, 1 / (o.focus[0] * v.d), o.focus[1], 1 / v.d], uSpot: [...v.spot, ...(v.spot[0] === 6 ? [10, 0.15] : [1.5, 0.4])] });
@@ -299,7 +299,7 @@ export class Scene {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); // screen
     if (this.spiral && k.spiral > 0.004) {
       bind(gl, 0, this.spiral);
-      p.disk.use({ ...this.common(v, 1), uGal: GAL, uGrow: family(v.home), uTex: 0, uFade: k.spiral });
+      p.disk.use({ ...this.common(v, 1), uGal: GAL, uGrow: family(v.home, v.hold), uTex: 0, uFade: k.spiral });
       gl.bindVertexArray(gl.empty);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }

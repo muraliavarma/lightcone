@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T07:35:59.775Z",
+  "title": "Design System: Lightcone",
+  "extensions": {
+    "colorMeta": {
+      "home-blue": {
+        "role": "primary",
+        "displayName": "Home Blue",
+        "canonical": "#67bdfd",
+        "tonalRamp": [
+          "oklch(15% 0.056 243)",
+          "oklch(27% 0.087 243)",
+          "oklch(39% 0.112 243)",
+          "oklch(50% 0.124 243)",
+          "oklch(61% 0.124 243)",
+          "oklch(73% 0.112 243)",
+          "oklch(84% 0.075 243)",
+          "oklch(95% 0.031 243)"
+        ]
+      },
+      "neighbor-blue": {
+        "role": "primary",
+        "displayName": "Neighbor Blue",
+        "canonical": "#4cd0f7",
+        "tonalRamp": [
+          "oklch(15% 0.056 221)",
+          "oklch(27% 0.087 221)",
+          "oklch(39% 0.112 221)",
+          "oklch(50% 0.125 221)",
+          "oklch(61% 0.125 221)",
+          "oklch(73% 0.112 221)",
+          "oklch(84% 0.075 221)",
+          "oklch(95% 0.031 221)"
+        ]
+      },
+      "milky-way-cyan": {
+        "role": "primary",
+        "displayName": "Milky Way Cyan",
+        "canonical": "#3ce1df",
+        "tonalRamp": [
+          "oklch(15% 0.058 194)",
+          "oklch(27% 0.091 194)",
+          "oklch(39% 0.117 194)",
+          "oklch(50% 0.13 194)",
+          "oklch(61% 0.13 194)",
+          "oklch(73% 0.117 194)",
+          "oklch(84% 0.078 194)",
+          "oklch(95% 0.032 194)"
+        ]
+      },
+      "andromeda-green": {
+        "role": "primary",
+        "displayName": "Andromeda Green",
+        "canonical": "#55eaa4",
+        "tonalRamp": [
+          "oklch(15% 0.073 159)",
+          "oklch(27% 0.113 159)",
+          "oklch(39% 0.145 159)",
+          "oklch(50% 0.162 159)",
+          "oklch(61% 0.162 159)",
+          "oklch(73% 0.145 159)",
+          "oklch(84% 0.097 159)",
+          "oklch(95% 0.04 159)"
+        ]
+      },
+      "virgo-lime": {
+        "role": "primary",
+        "displayName": "Virgo Lime",
+        "canonical": "#c0ea47",
+        "tonalRamp": [
+          "oklch(15% 0.085 123)",
+          "oklch(27% 0.132 123)",
+          "oklch(39% 0.17 123)",
+          "oklch(50% 0.189 123)",
+          "oklch(61% 0.189 123)",
+          "oklch(73% 0.17 123)",
+          "oklch(84% 0.113 123)",
+          "oklch(95% 0.047 123)"
+        ]
+      },
+      "web-yellow": {
+        "role": "primary",
+        "displayName": "Web Yellow",
+        "canonical": "#ffcd11",
+        "tonalRamp": [
+          "oklch(15% 0.079 91)",
+          "oklch(27% 0.123 91)",
+          "oklch(39% 0.158 91)",
+          "oklch(50% 0.175 91)",
+          "oklch(61% 0.175 91)",
+          "oklch(73% 0.158 91)",
+          "oklch(84% 0.105 91)",
+          "oklch(95% 0.044 91)"
+        ]
+      },
+      "deep-orange": {
+        "role": "primary",
+        "displayName": "Deep Orange",
+        "canonical": "#ff7739",
+        "tonalRamp": [
+          "oklch(15% 0.082 43)",
+          "oklch(27% 0.127 43)",
+          "oklch(39% 0.164 43)",
+          "oklch(50% 0.182 43)",
+          "oklch(61% 0.182 43)",
+          "oklch(73% 0.164 43)",
+          "oklch(84% 0.109 43)",
+          "oklch(95% 0.045 43)"
+        ]
+      },
+      "first-light-red": {
+        "role": "primary",
+        "displayName": "First Light Red",
+        "canonical": "#eb436d",
+        "tonalRamp": [
+          "oklch(15% 0.092 11)",
+          "oklch(27% 0.143 11)",
+          "oklch(39% 0.184 11)",
+          "oklch(50% 0.204 11)",
+          "oklch(61% 0.204 11)",
+          "oklch(73% 0.184 11)",
+          "oklch(84% 0.123 11)",
+          "oklch(95% 0.051 11)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#101014",
+        "tonalRamp": [
+          "oklch(15% 0.004 286)",
+          "oklch(27% 0.006 286)",
+          "oklch(39% 0.007 286)",
+          "oklch(50% 0.008 286)",
+          "oklch(61% 0.008 286)",
+          "oklch(73% 0.007 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ]
+      },
+      "space": {
+        "role": "neutral",
+        "displayName": "Space",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0 90)",
+          "oklch(27% 0 90)",
+          "oklch(39% 0 90)",
+          "oklch(50% 0 90)",
+          "oklch(61% 0 90)",
+          "oklch(73% 0 90)",
+          "oklch(84% 0 90)",
+          "oklch(95% 0 90)"
+        ]
+      },
+      "haze": {
+        "role": "neutral",
+        "displayName": "Haze",
+        "canonical": "#c9c9d2",
+        "tonalRamp": [
+          "oklch(15% 0.006 286)",
+          "oklch(27% 0.009 286)",
+          "oklch(39% 0.011 286)",
+          "oklch(50% 0.012 286)",
+          "oklch(61% 0.012 286)",
+          "oklch(73% 0.011 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.003 286)"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#8a8a94",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(27% 0.01 286)",
+          "oklch(39% 0.013 286)",
+          "oklch(50% 0.015 286)",
+          "oklch(61% 0.015 286)",
+          "oklch(73% 0.013 286)",
+          "oklch(84% 0.009 286)",
+          "oklch(95% 0.004 286)"
+        ]
+      },
+      "ink-lifted": {
+        "role": "neutral",
+        "displayName": "Lifted Ink",
+        "canonical": "#33333b",
+        "tonalRamp": [
+          "oklch(15% 0.006 286)",
+          "oklch(27% 0.01 286)",
+          "oklch(39% 0.013 286)",
+          "oklch(50% 0.014 286)",
+          "oklch(61% 0.014 286)",
+          "oklch(73% 0.013 286)",
+          "oklch(84% 0.008 286)",
+          "oklch(95% 0.004 286)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The welcome sign only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The name on a sign."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Names on tiles, results and signposts."
+      },
+      "hook": {
+        "displayName": "Hook",
+        "purpose": "The one line that makes you want to read on."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The story."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, filters and the distance marker."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sign",
+        "value": "0 10px 34px rgb(0 0 0 / .5)",
+        "purpose": "Lifts the sign off bright nebulas. The only shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "turn",
+        "value": ".42s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "A sign unrolls downward when its text changes."
+      },
+      {
+        "name": "enamel",
+        "value": "background-color .45s",
+        "purpose": "Signs change color as you travel."
+      },
+      {
+        "name": "soon",
+        "value": "9s linear",
+        "purpose": "The Go button fills up before the guided flight moves on."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "trail-labels",
+        "value": "980px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sign",
+      "kind": "custom",
+      "refersTo": "sign",
+      "description": "The one sign that says where you are and what to see next.",
+      "html": "<section class=\"ds-sign\"><h2>Orion Nebula</h2><p class=\"ds-hook\">A star nursery you can see without a telescope</p><p>Find the sword hanging from Orion’s belt. Its fuzzy middle star is this.</p><a class=\"ds-sign-go\" href=\"#\">Next stop: The Milky Way</a></section>",
+      "css": ".ds-sign { position: relative; width: 404px; padding: 23px 27px; border-radius: 14px; background: var(--here, #67bdfd); color: #101014; font: 400 16px/1.5 \"Libre Franklin\", sans-serif; box-shadow: 0 10px 34px rgb(0 0 0 / .5); } .ds-sign::before { content: \"\"; position: absolute; inset: 7px; border: 1.5px solid; border-radius: 8.5px; pointer-events: none; } .ds-sign h2 { font-family: Besley, Georgia, serif; font-size: 30px; line-height: 1.08; font-weight: 750; letter-spacing: -.018em; margin: 0; } .ds-sign p { margin: .7em 0 0; } .ds-sign .ds-hook { font-size: 18px; line-height: 1.35; font-weight: 650; margin-top: .35em; } .ds-sign-go { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 10px 20px; border-radius: 8px; background: #101014; color: #fff; font-weight: 650; text-decoration: none; } .ds-sign-go:hover { background: #33333b; } .ds-sign-go:active { transform: translateY(1px); } .ds-sign-go:focus-visible { outline: 3px solid #101014; outline-offset: 3px; }"
+    },
+    {
+      "name": "Header button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Atlas and Surprise me. Takes the color of wherever the visitor is.",
+      "html": "<button class=\"ds-button\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5V4L15 6.5 9 4Zm0 0v13m6-10.5v13\"/></svg>Atlas</button>",
+      "css": ".ds-button { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px 0 15px; border: 0; border-radius: 10px; background: var(--here, #67bdfd); color: #101014; font-family: \"Libre Franklin\", sans-serif; font-size: 16px; font-weight: 650; cursor: pointer; } .ds-button::before { content: \"\"; position: absolute; inset: 4px; border: 1.5px solid; border-radius: 6.5px; opacity: .9; } .ds-button:hover::before { border-width: 3px; } .ds-button:active { transform: translateY(1px); } .ds-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; } .ds-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Go button",
+      "kind": "button",
+      "refersTo": "go",
+      "description": "The one main action on a sign or atlas band.",
+      "html": "<button class=\"ds-go\">Take off</button>",
+      "css": ".ds-go { min-height: 48px; padding: 10px 20px; border: 0; border-radius: 8px; background: #101014; color: #fff; font-family: \"Libre Franklin\", sans-serif; font-size: 16px; font-weight: 650; cursor: pointer; } .ds-go:hover { background: #33333b; } .ds-go:active { transform: translateY(1px); } .ds-go:focus-visible { outline: 3px solid #101014; outline-offset: 3px; }"
+    },
+    {
+      "name": "Signpost",
+      "kind": "nav",
+      "refersTo": "signpost",
+      "description": "A small plaque standing at the real position of a place in the view.",
+      "html": "<a class=\"ds-pin\" href=\"#\"><span class=\"ds-pin-photo\"></span>Whirlpool Galaxy</a>",
+      "css": ".ds-pin { position: relative; display: inline-flex; align-items: center; max-width: 200px; padding-right: 11px; border-radius: 9px; background: var(--c, #93eb68); color: #101014; font-family: Besley, Georgia, serif; font-size: 15px; line-height: 1.12; font-weight: 700; text-decoration: none; } .ds-pin-photo { flex: none; width: 44px; height: 44px; margin: 3px 7px 3px 3px; border-radius: 6px; background: #000; } .ds-pin::after { content: \"\"; position: absolute; left: 50%; top: 100%; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 0 0 2px 2px; background: inherit; } .ds-pin:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-pin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Trail",
+      "kind": "custom",
+      "description": "The whole spectrum, from home to first light. Map, ruler and slider in one.",
+      "html": "<div class=\"ds-trail\"><a href=\"#\">Your sky</a><a href=\"#\">Milky Way</a><a href=\"#\">Cosmic web</a><a href=\"#\">First light</a></div>",
+      "css": ".ds-trail { display: flex; height: 46px; background: linear-gradient(to right, #67bdfd, #4cd0f7 13%, #3ce1df 25%, #55eaa4 37%, #c0ea47 50%, #ffcd11 63%, #ff7739 81%, #eb436d); } .ds-trail a { flex: 1; display: flex; align-items: center; padding-left: 12px; border-left: 2px solid #101014; color: #101014; font-family: \"Libre Franklin\", sans-serif; font-size: 13px; font-weight: 650; text-decoration: none; } .ds-trail a:first-child { border-left: 0; } .ds-trail a:hover { background: rgb(255 255 255 / .22); } .ds-trail a:focus-visible { outline: 3px solid #101014; outline-offset: -5px; }"
+    },
+    {
+      "name": "Filter",
+      "kind": "chip",
+      "refersTo": "filter",
+      "description": "What the atlas shows. The chosen one is solid white.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Everything</button> <button class=\"ds-chip\" aria-pressed=\"false\">Black holes</button>",
+      "css": ".ds-chip { min-height: 40px; padding: 0 14px; border: 1.5px solid #8a8a94; border-radius: 8px; background: #000; color: #fff; font-family: \"Libre Franklin\", sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; } .ds-chip:hover { border-color: #fff; } .ds-chip[aria-pressed=true] { background: #fff; border-color: #fff; color: #101014; } .ds-chip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Search",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Finds places, constellations, stars and galaxies.",
+      "html": "<input class=\"ds-search\" type=\"search\" aria-label=\"Search\" placeholder=\"Orion, M31, Sirius, Leo…\">",
+      "css": ".ds-search { width: 420px; max-width: 100%; height: 48px; padding: 0 14px; border: 2px solid #fff; border-radius: 9px; background: #000; color: #fff; font-family: \"Libre Franklin\", sans-serif; font-size: 16px; font-weight: 500; } .ds-search::placeholder { color: #a9a9b4; opacity: 1; } .ds-search:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Visitor Center",
+    "overview": "The universe has one trail, from your own night sky to the first light, and it is signposted. The view fills the screen and belongs to the data. Everything we add is an enamel trail sign: solid color, black type, one thin black line set in from the edge. A sign tells you where you are, what this is, and what to see next, and then gets out of the way.\nThe look is a park, not a cockpit. No layer toggles, no glass panels, no small monospaced readouts, no decorative stars. The photographs and the dots supply all the drama, so the signs stay flat, plain and warm.",
+    "keyCharacteristics": [
+      "Color is distance, on everything.",
+      "One sign at a time, lower left. The camera moves over so the subject is never behind it.",
+      "Black type on bright enamel; white type only on space.",
+      "Names look like park signs, everything else like plain speech."
+    ],
+    "rules": [
+      {
+        "name": "The Distance Is Color Rule",
+        "body": "A hue may only say how far away something is. Never use the spectrum for status, category or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Gradient Rule",
+        "body": "The trail along the bottom is the only gradient, because there it is data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Names Rule",
+        "body": "Besley is for names of places and headings. Never set sentences, numbers or buttons in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Keyline Rule",
+        "body": "A sign or header button has exactly one 1.5px ink line, set in 7px (sign) or 4px (button) from the edge and following its corners.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do pick a sign's color from the distance with `color(mpc)`, never by eye.",
+      "Do keep one ink Go button per sign.",
+      "Do credit every photo on its own sign in small type (0.8125rem).",
+      "Do write for someone who has never heard the word redshift.",
+      "Do let the camera make room for the sign instead of shrinking the subject under it."
+    ],
+    "donts": [
+      "Don't put panels, toggles or readouts over the view.",
+      "Don't use blur, glass, glow or gradients on anything that is not data.",
+      "Don't put small labels above headings, or stripes on the side of cards.",
+      "Don't use emoji or text characters as icons; draw them as 2px strokes.",
+      "Don't show an artist's impression or a made-up dot. If there is no picture, say so."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "98412a838e19b8fdf50493aecaf962150f08be5679a25ae190bc54644e47ace4"
+  }
+}

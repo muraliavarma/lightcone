@@ -1,155 +1,113 @@
-"""Shared utilities for the Lightcone data pipeline.
+"""Shared pieces of the data build: paths, cosmology, downloads, and the packed point format.
 
-Handles: cached/resumable downloads, cosmology, coordinate conversion,
-and the binary struct-of-arrays writer for the app/data/ contract (SPEC.md §4).
+Point files (little endian, 8 bytes per point): int16 x, y, z in steps of `q`, uint8 a, uint8 b.
+What a and b mean is up to the layer. Points are shuffled, so any prefix is a fair sample.
+Side files hold what a click needs, 4096 points per file: int64 id, float32 ra, dec, z.
+`v` in the json goes into every address, so that a browser never mixes old and new files.
 """
-from __future__ import annotations
-
 import json
 import subprocess
-import sys
+import zlib
 from pathlib import Path
 
 import numpy as np
 from astropy.cosmology import FlatLambdaCDM
+from scipy.spatial import cKDTree
 
-# --- Paths -------------------------------------------------------------
-PIPELINE_DIR = Path(__file__).resolve().parent
-REPO_ROOT = PIPELINE_DIR.parent
-CACHE_DIR = PIPELINE_DIR / "cache"
-DATA_DIR = REPO_ROOT / "app" / "data"
+HERE = Path(__file__).resolve().parent
+CACHE, DATA = HERE / "cache", HERE.parent / "app" / "data"
+CACHE.mkdir(exist_ok=True)
+DATA.mkdir(exist_ok=True)
 
-CACHE_DIR.mkdir(parents=True, exist_ok=True)
-DATA_DIR.mkdir(parents=True, exist_ok=True)
+COSMO = FlatLambdaCDM(H0=67.4, Om0=0.315)
+CHUNK, SIDE = 250_000, 4096
+OD_MIN, OD_MAX = 0.02, 40.0  # range of the crowding byte; the shader decodes the same numbers
+RNG = np.random.default_rng(42)
 
-# --- Constants -----------------------------------------------------------
-SEED = 42
-H0 = 67.4
-OM0 = 0.315
-COSMO = FlatLambdaCDM(H0=H0, Om0=OM0)
-
-MAX_FILE_BYTES = 20 * 1024 * 1024  # hard cap per SPEC §4
-MIN_CACHE_BYTES = 1024  # "verify size > 1 KB" per SPEC §5
-
-BYTES_PER_ROW_DESI = 4 * 3 + 4 + 8   # xyz(f32) + z(f32) + targetid(i64)
-BYTES_PER_ROW_16 = 4 * 3 + 4         # xyz(f32) + (z or mag)(f32)
+_Z = np.concatenate([np.linspace(0, 1, 2001), np.linspace(1, 20, 4001)[1:]])
+_D = COSMO.comoving_distance(_Z).value
 
 
-def rng() -> np.random.Generator:
-    return np.random.default_rng(SEED)
+def download(url, name):
+    f = CACHE / name
+    if not f.exists():
+        print("download", url, flush=True)
+        subprocess.run(["curl", "-fsSL", "--retry", "3", "-C", "-", "-o", f"{f}.part", url], check=True)
+        Path(f"{f}.part").rename(f)
+    return f
 
 
-# --- Download --------------------------------------------------------------
-def download(url: str, dest_name: str, retries: int = 3, min_bytes: int = MIN_CACHE_BYTES) -> Path:
-    """Download `url` into pipeline/cache/dest_name with resume + retry.
-    Skips download if a cached file already exists and passes the size check.
-    """
-    dest = CACHE_DIR / dest_name
-    if dest.exists() and dest.stat().st_size > min_bytes:
-        print(f"  [cache] {dest_name} ({dest.stat().st_size/1e6:.1f} MB)")
-        return dest
-
-    print(f"  [download] {url} -> {dest_name}")
-    last_err = None
-    for attempt in range(1, retries + 1):
-        try:
-            cmd = [
-                "curl", "-fsS", "-L", "-C", "-",
-                "--retry", "2", "--retry-delay", "3",
-                "--connect-timeout", "20",
-                "-o", str(dest), url,
-            ]
-            subprocess.run(cmd, check=True, timeout=1800)
-            if dest.exists() and dest.stat().st_size > min_bytes:
-                print(f"    ok ({dest.stat().st_size/1e6:.1f} MB)")
-                return dest
-            last_err = RuntimeError(f"downloaded file too small: {dest}")
-        except Exception as e:  # noqa: BLE001
-            last_err = e
-            print(f"    attempt {attempt}/{retries} failed: {e}", file=sys.stderr)
-    raise RuntimeError(f"failed to download {url} after {retries} attempts: {last_err}")
+def dist_of_z(z):
+    return np.interp(z, _Z, _D)
 
 
-# --- Coordinates -----------------------------------------------------------
-def radec_to_xyz(ra_deg: np.ndarray, dec_deg: np.ndarray, d: np.ndarray) -> np.ndarray:
-    """Equatorial cartesian, per SPEC §4: x=D cos(dec)cos(ra), y=D cos(dec)sin(ra), z=D sin(dec).
-    Returns an (N,3) float64 array.
-    """
-    ra = np.radians(ra_deg)
-    dec = np.radians(dec_deg)
-    cd = np.cos(dec)
-    x = d * cd * np.cos(ra)
-    y = d * cd * np.sin(ra)
-    z = d * np.sin(dec)
-    return np.stack([x, y, z], axis=1)
+def xyz(ra, dec, d):
+    ra, dec = np.radians(ra), np.radians(dec)
+    return np.stack([d * np.cos(dec) * np.cos(ra), d * np.cos(dec) * np.sin(ra), d * np.sin(dec)], 1)
 
 
-# --- Binary writer -----------------------------------------------------------
-def write_desi_shell(path: Path, xyz: np.ndarray, z: np.ndarray, targetid: np.ndarray) -> int:
-    """[Float32 xyz x 3N][Float32 z x N][BigInt64 targetid x N]. Returns bytes written."""
-    xyz32 = np.ascontiguousarray(xyz, dtype="<f4")
-    z32 = np.ascontiguousarray(z, dtype="<f4")
-    tid64 = np.ascontiguousarray(targetid, dtype="<i8")
-    with open(path, "wb") as f:
-        f.write(xyz32.tobytes(order="C"))
-        f.write(z32.tobytes(order="C"))
-        f.write(tid64.tobytes(order="C"))
-    n = len(z)
-    nbytes = n * BYTES_PER_ROW_DESI
-    assert path.stat().st_size == nbytes, (path, path.stat().st_size, nbytes)
-    assert nbytes <= MAX_FILE_BYTES, f"{path} exceeds 20MB: {nbytes}"
-    return nbytes
+def crowding(X, D, k=40):
+    """How packed each point's surroundings are, relative to other points equally far away."""
+    r = cKDTree(X).query(X, k=k + 1, workers=-1)[0][:, k]
+    o = np.argsort(D)
+    step = max(1, len(o) // 4000)
+    mid = np.array([np.median(r[o[max(0, i - 40 * step): i + 40 * step]]) for i in range(0, len(o), step)])
+    med = np.empty(len(o))
+    med[o] = np.interp(np.arange(len(o)), np.arange(0, len(o), step), mid)
+    return (med / r) ** 3
 
 
-def write_xyz_scalar_shell(path: Path, xyz: np.ndarray, scalar: np.ndarray) -> int:
-    """[Float32 xyz x 3N][Float32 scalar x N] -- used for local/qso_sky (scalar=z) and stars (scalar=mag)."""
-    xyz32 = np.ascontiguousarray(xyz, dtype="<f4")
-    s32 = np.ascontiguousarray(scalar, dtype="<f4")
-    with open(path, "wb") as f:
-        f.write(xyz32.tobytes(order="C"))
-        f.write(s32.tobytes(order="C"))
-    n = len(scalar)
-    nbytes = n * BYTES_PER_ROW_16
-    assert path.stat().st_size == nbytes, (path, path.stat().st_size, nbytes)
-    assert nbytes <= MAX_FILE_BYTES, f"{path} exceeds 20MB: {nbytes}"
-    return nbytes
+def od_byte(od):
+    t = np.log(np.clip(od, OD_MIN, OD_MAX) / OD_MIN) / np.log(OD_MAX / OD_MIN)
+    return np.round(t * 255).astype("u1")
 
 
-def n_shells_for(n_rows: int, bytes_per_row: int, target_bytes: int = 4 * 1024 * 1024,
-                  min_shells: int = 1, max_shells: int = 12) -> int:
-    total = n_rows * bytes_per_row
-    n = -(-total // target_bytes)  # ceil
-    return int(min(max(n, min_shells), max_shells))
+def version(rec):
+    return zlib.crc32(rec.tobytes())
 
 
-def subsample_idx(n_total: int, n_target: int) -> np.ndarray:
-    """Uniform random subsample indices, fixed seed 42, sorted for locality."""
-    g = rng()
-    if n_target >= n_total:
-        idx = np.arange(n_total)
-    else:
-        idx = g.choice(n_total, size=n_target, replace=False)
-    idx.sort()
-    return idx
+def write_points(name, X, a, b, unit, side=None, **meta):
+    """Shuffle, pack and split a point layer. `side` is (ids, ra, dec, z)."""
+    p = RNG.permutation(len(X))
+    q = float(np.abs(X).max() / 32767)
+    rec = np.empty(len(X), [("p", "<i2", 3), ("a", "u1"), ("b", "u1")])
+    rec["p"], rec["a"], rec["b"] = np.round(X[p] / q), a[p], b[p]
+    for old in DATA.glob(f"{name}.*.bin"):
+        old.unlink()
+    files = []
+    for i in range(0, len(rec), CHUNK):
+        files.append(f"{name}.{i // CHUNK}.bin")
+        rec[i:i + CHUNK].tofile(DATA / files[-1])
+    out = dict(name=name, v=version(rec), unit=unit, q=q, n=len(rec), chunk=CHUNK, files=files, **meta)
+    if side is not None:
+        d = DATA / "side" / name
+        d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("*.bin"):
+            old.unlink()
+        ids, ra, dec, z = (np.asarray(s)[p] for s in side)
+        for i in range(0, len(rec), SIDE):
+            s = slice(i, i + SIDE)
+            (d / f"{i // SIDE}.bin").write_bytes(
+                ids[s].astype("<i8").tobytes() + ra[s].astype("<f4").tobytes()
+                + dec[s].astype("<f4").tobytes() + z[s].astype("<f4").tobytes())
+        out["side"] = SIDE
+    (DATA / f"{name}.json").write_text(json.dumps(out))
+    print(f"{name}: {len(rec):,} points, {len(rec) * 8 / 1e6:.1f} MB", flush=True)
+    return out
 
 
-def lod_idx(n_total: int, n_target: int) -> np.ndarray:
-    """Deterministic, evenly spaced LOD indices that preserve radial ordering."""
-    if n_target >= n_total:
-        return np.arange(n_total)
-    if n_target <= 0:
-        return np.empty(0, dtype=np.int64)
-    return np.linspace(0, n_total - 1, n_target, dtype=np.int64)
+def write_stars(name, X, mag, color, unit):
+    """Nearby things need exact positions: float32 x, y, z, then uint8 brightness, uint8 color, uint16 spare."""
+    rec = np.zeros(len(X), [("p", "<f4", 3), ("a", "u1"), ("b", "u1"), ("s", "<u2")])
+    rec["p"], rec["a"], rec["b"] = X, mag, color
+    rec.tofile(DATA / f"{name}.0.bin")
+    (DATA / f"{name}.json").write_text(json.dumps(dict(name=name, v=version(rec), unit=unit, q=0, n=len(rec), chunk=len(rec), files=[f"{name}.0.bin"])))
+    print(f"{name}: {len(rec):,} points, {len(rec) * 16 / 1e6:.1f} MB", flush=True)
 
 
-def print_summary(rows: list[tuple]) -> None:
-    """rows: list of (layer, rows_in, rows_out, mb_out)"""
-    print()
-    print(f"{'layer':<12} {'rows in':>12} {'rows out':>12} {'MB out':>10}")
-    print("-" * 50)
-    total_mb = 0.0
-    for name, n_in, n_out, mb in rows:
-        print(f"{name:<12} {n_in:>12,} {n_out:>12,} {mb:>10.2f}")
-        total_mb += mb
-    print("-" * 50)
-    print(f"{'TOTAL':<12} {'':>12} {'':>12} {total_mb:>10.2f}")
+def mag_byte(m):
+    return np.clip((m + 10) / 25 * 255, 0, 255).round().astype("u1")  # absolute magnitude -10 (blazing) .. 15 (faint)
+
+
+def tint_byte(bp_rp):
+    return np.clip((bp_rp + 0.5) / 4 * 255, 0, 255).round().astype("u1")  # Gaia color -0.5 (blue) .. 3.5 (red)

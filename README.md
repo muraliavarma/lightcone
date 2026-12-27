@@ -1,60 +1,77 @@
 # Lightcone
 
-**Live: https://lightcone.murlax.com**
+**Live: https://lightcone.murlax.com** (mirror: https://lightcone.muraliavarma.workers.dev)
 
-Mirror: https://lightcone.muraliavarma.workers.dev
+A friendly place to wander through real astronomy data. You start under your own night sky and scroll outward, past the
+nearest stars, the Milky Way, Andromeda and the cosmic web, until you see the first light in the universe from outside.
 
-Lightcone puts the photographed sky and its measured depth in one continuous
-map. Start on a real Legacy Surveys DR11 image, zoom down to individual
-survey pixels, then press **Depth · 3D** to unfold the same sightline into the
-cosmic web.
-
-The full view contains 2.8 million real measurements: 1.9M DESI DR1 galaxies
-and quasars, 500k confirmed Milliquas quasars (de-duplicated against DESI),
-328k Gaia-derived stars, and 78k nearby galaxies from Cosmicflows-4 and 2MRS.
-Nothing is simulated.
-
-- **Time lens** isolates objects whose light left during the same era. It is a
-  redshift focus plane on the photograph and a radial cross-section in 3D.
-- Click a galaxy or quasar to mark it on the main map and inspect its real
-  survey image and measured distance. DESI targets also load their actual
-  spectrum from NOIRLab SPARCL.
-- **Zoom to this object in the photograph** closes the loop from a 3D point
-  back to a 4.8′ telescope field and highlights neighbors at the same cosmic
-  time.
-- **Tour** visits Coma, the Sloan Great Wall, the Boötes Void, and deep quasars.
-- Phones automatically use an 848k-point LOD, a smaller sky plate, bounded
-  texture caching, and lower GPU resolution. Add `?quality=full` to override.
+Every dot is something a telescope measured, at its measured distance. Click one and you get its real photograph. For
+galaxies from DESI you also get the actual rainbow their light was spread into. Nothing is simulated.
 
 No accounts, analytics, cookies, backend, or generated stand-ins.
 
+## Getting around
+
+- **Scroll or pinch** to fly outward and back. **Drag** to look around. **Click** anything to go there.
+- **The spectrum along the bottom** is the whole trail, from home to first light. Click or drag anywhere on it.
+- **Atlas** has 98 places worth seeing, and finds any constellation, bright star or galaxy by name.
+- **Surprise me** drops you somewhere good.
+- Keys: arrows look around, `+` and `-` zoom, `Page Up` and `Page Down` move between stops, `/` searches, `Home` goes home.
+
+## What is in it
+
+| | How many | From |
+|---|---|---|
+| Your own sky | one 8K panorama, 47,005 bright stars | Gaia DR4, AT-HYG |
+| The Milky Way | 1,124,872 stars | Gaia DR4 |
+| Nearby galaxies | 204,704, the biggest 3,072 with their own photo | HECATE, Siena Galaxy Atlas |
+| The cosmic web | 2,805,777 galaxies | DESI DR1 |
+| Deep time | 2,051,045 galaxies and quasars | DESI DR1, Euclid DR1, Milliquas, Webb |
+| First light | the whole sky | Planck 2018 |
+
+Phones load a smaller share of the same dots. When you zoom into a photo, sharper pictures stream in from public
+observatory servers. If those are down, the baked-in photos still show.
+
+The Atlas ends with an honest list of everything we changed so that you can see it: brightness, sizes and squashed
+clusters.
+
 ## Run it
 
-**1. Build the data** (one-time ~1.2 GB download; subsequent builds use cache):
+Build the data once (about 4 GB of downloads, kept in `pipeline/cache/`), then serve the folder:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install numpy astropy scipy requests
-.venv/bin/python pipeline/build.py --all
-```
-
-Build one source with `--layer web_bgs`, `local`, `stars`, `qso_sky`, or
-`sky_image`. Generated files go to `app/data/`; raw downloads stay in
-`pipeline/cache/`. Both are gitignored.
-
-**2. Serve the static app:**
-
-```sh
+.venv/bin/pip install numpy scipy astropy healpy pillow requests
+.venv/bin/python pipeline/build.py
 python3 -m http.server 8143 -d app
 ```
 
-Open http://localhost:8143. There is no frontend build step.
+Open http://localhost:8143. The front end is plain JavaScript modules and raw WebGL2. It has no libraries and no build step.
 
-## Data and credits
+`pipeline/build.py places` rebuilds just the places, and any other step works the same way. To add a place, describe it in
+`pipeline/places.toml` and run that.
 
-DESI DR1 (CC BY 4.0; DESI Collaboration); DESI Legacy Imaging Surveys DR11
-(Dey et al. 2019; CTIO/Blanco DECam, KPNO Mayall + Bok, NEOWISE); ATHYG v3.2
-(CC BY-SA 4.0, astronexus; Gaia DR3-derived); Cosmicflows-4 (Tully et al.
-2023; redshift-independent distances); 2MRS (Huchra et al. 2012;
-CMB-corrected redshift distances); Milliquas v8 (Flesch 2023). Spectra are
-served by NOIRLab SPARCL; imagery by Legacy Surveys and CDS hips2fits.
+## Test and deploy
+
+```sh
+node --test tests/*.js                  # cosmology, routes, camera and picture geometry
+.venv/bin/python pipeline/validate.py   # the built data (also runs at the end of every build)
+npx wrangler deploy                     # static files on a Cloudflare Worker, no server code
+```
+
+## Credits and licenses
+
+Please keep this site non-commercial: Euclid's data license asks for it.
+
+- **Gaia DR4**: ESA/Gaia/DPAC. The night sky (`sky.webp`) is adapted from the Gaia DR4 star map by S. Moreira and
+  A. Moitinho and stays under [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/).
+- **Euclid DR1**: ESA Euclid/Euclid Consortium/NASA/DR1-2026, CC BY-NC 3.0 IGO. This work has made use of the Euclid DR1
+  data from the Euclid mission of the European Space Agency (ESA), 2026, https://doi.org/10.57780/esa-d079c51.
+- **DESI DR1**: DESI Collaboration, CC BY 4.0. Spectra are served by SPARCL at NOIRLab.
+- **Stars and constellations**: AT-HYG (CC BY-SA 4.0) and d3-celestial (BSD).
+- **Nearby galaxies**: HECATE (Kovlakas et al. 2021), Siena Galaxy Atlas 2020, OpenNGC (CC BY-SA 4.0).
+- **Far galaxies and quasars**: Milliquas v8 (Flesch 2023), DAWN JWST Archive, MoM-z14 (Naidu et al. 2025).
+- **First light**: ESA/Planck Collaboration.
+- **Pictures**: DESI Legacy Imaging Surveys, Pan-STARRS1, SDSS, DSS, 2MASS, Hubble, Webb, ESO, EHT, Rubin and Euclid. Every
+  photo names its makers on its own sign. This work made use of hips2fits, a service provided by CDS.
+- **Fonts**: Besley and Libre Franklin (SIL Open Font License, texts in `app/fonts/`).

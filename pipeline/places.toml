@@ -1,0 +1,1174 @@
+# Every curated place on the site. Sorted by distance when built.
+#   at    RA, Dec in degrees        far   "390 ly", "3.6 Mpc" or "z 0.31"
+#   wide  picture width in degrees  pic   a survey from hips.py, or file:<name> for a single image below
+#   tags  new star crash hole lens odd big     (what the Atlas filters by)
+#   zoom  the survey to look closer with, if not pic       black   the brightest gray that is still empty sky
+#   round true for a round picture                         crop    x, y, width as shares of a single image
+# Places without a picture are views of the map itself, and their thumbnails are in shots/:
+#   view  how far back to stand, in Mpc    face  RA, Dec to look toward    pull  0 to look at home, 1 at the place
+#   ring  radius of a circle to draw       glow  1 shows the first light   only  dims every kind of dot but this one
+
+[files] # single pictures, all CC BY 4.0: longer side in arcminutes, credit, and degrees to turn it so that north is up
+orion = ["https://cdn.esahubble.org/archives/images/publicationjpg/heic0601a.jpg", 30.03, "NASA, ESA, M. Robberto (STScI/ESA), Hubble Orion Treasury Project"]
+omega-centauri = ["https://cdn.eso.org/images/publicationjpg/eso0844a.jpg", 31.88, "ESO"]
+carina = ["https://cdn.eso.org/images/publicationjpg/eso1250a.jpg", 66.34, "ESO, VPHAS+ Consortium/CASU"]
+vela = ["https://cdn.eso.org/images/publicationjpg/eso2214a.jpg", 83.95, "ESO/VPHAS+ team, CASU"]
+centaurus-a = ["https://cdn.eso.org/images/large/eso0903a.jpg", 23.92, "ESO/WFI; MPIfR/ESO/APEX/A. Weiss et al.; NASA/CXC/CfA/R. Kraft et al."]
+m87-black-hole = ["https://cdn.eso.org/images/publicationjpg/eso1907a.jpg", 3.72e-6, "EHT Collaboration"]
+sagittarius-a = ["https://cdn.eso.org/images/publicationjpg/eso2208-eht-mwa.jpg", 1.83e-6, "EHT Collaboration"]
+cigar = ["https://cdn.esahubble.org/archives/images/publicationjpg/heic0604a.jpg", 7.94, "NASA, ESA, Hubble Heritage Team (STScI/AURA)", -50]
+whirlpool = ["https://cdn.esahubble.org/archives/images/publicationjpg/heic0506a.jpg", 9.6, "NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team", 91.9]
+bubble = ["https://cdn.esahubble.org/archives/images/publicationjpg/heic1608a.jpg", 5.19, "NASA, ESA, Hubble Heritage Team", -33.5]
+pillars = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2216b.jpg", 7.34, "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan", 2.6]
+cliffs = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2205a.jpg", 7.33, "NASA, ESA, CSA, STScI"]
+tarantula = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2212a.jpg", 7.32, "NASA, ESA, CSA, STScI, Webb ERO Production Team", -13.5]
+sombrero = ["https://cdn.esahubble.org/archives/images/publicationjpg/opo0328a.jpg", 9.53, "NASA, Hubble Heritage Team (STScI/AURA)", 5]
+horseshoe = ["https://cdn.esahubble.org/archives/images/large/potw1151a.jpg", 2.15, "ESA/Hubble & NASA", 92.1]
+cats-eye = ["https://cdn.esahubble.org/archives/images/large/heic0414a.jpg", 1.2, "NASA, ESA, HEIC, Hubble Heritage Team (STScI/AURA)", -144.7]
+light-echo = ["https://cdn.esahubble.org/archives/images/large/heic0503a.jpg", 2.42, "NASA, ESA, Hubble Heritage Team (STScI/AURA)", -70]
+stephans-quintet = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2208a.jpg", 6.33, "NASA, ESA, CSA, STScI", 62]
+sculptor = ["https://cdn.eso.org/images/publicationjpg/eso1025a.jpg", 38.44, "ESO/J. Emerson/VISTA, CASU", -38.2]
+voorwerp = ["https://cdn.esahubble.org/archives/images/large/heic1102a.jpg", 1.12, "NASA, ESA, W. Keel (Univ. of Alabama), Galaxy Zoo team", 17.9]
+
+# ---------------------------------------------------------------- our corner of the Milky Way
+
+[[place]]
+id = "rho-ophiuchi"
+name = "Rho Ophiuchi"
+at = [246.605, -24.385]
+far = "390 ly"
+wide = 0.085
+pic = "webb"
+tags = ["star"]
+hook = "The closest place where stars are being born"
+text = "About fifty young stars are forming in this cloud, most of them the size of our Sun or smaller. The red streaks are jets of gas that newborn stars fire out from both ends. Ours probably did the same, 4.6 billion years ago."
+
+[[place]]
+id = "pleiades"
+aka = "M45 Seven Sisters Subaru"
+name = "The Pleiades"
+at = [56.75, 24.12]
+far = "444 ly"
+wide = 2.2
+pic = "dss"
+tags = ["star"]
+hook = "The Seven Sisters, all thousand-odd of them"
+text = "Cultures all over the world tell stories about this little cluster, very often about seven sisters. Telescopes count more than a thousand stars. They are only about 100 million years old, so the first dinosaurs never saw them."
+
+[[place]]
+id = "l1527"
+name = "The Hourglass"
+at = [69.974, 26.053]
+far = "460 ly"
+wide = 0.03
+pic = "webb"
+tags = ["star"]
+hook = "A star so young it hasn't switched on yet"
+text = "The thin dark line at the waist is a disk of gas and dust about as wide as our solar system, seen edge on. It feeds the star hidden inside and may one day make planets. At roughly 100,000 years old, this star is a newborn. Astronomers call it L1527."
+
+[[place]]
+id = "helix"
+aka = "NGC 7293 Eye of God"
+name = "Helix Nebula"
+at = [337.41, -20.84]
+far = "650 ly"
+wide = 0.45
+pic = "eso"
+tags = ["star"]
+hook = "What our Sun will leave behind"
+text = "A star like ours ran out of fuel and puffed its outer layers into space. The white dot in the exact middle is all that remains of it, a cinder about the size of Earth. Our Sun should end the same way in about five billion years."
+
+[[place]]
+id = "vela"
+name = "Vela supernova remnant"
+at = [127.858, -43.987]
+far = "800 ly"
+pic = "file:vela"
+tags = ["star"]
+hook = "Threads from a star that blew itself apart"
+text = "A massive star exploded here about 11,000 years ago. The blast wave is still spreading, lighting up gas in pink and orange threads. This picture is wide enough to fit nine full Moons, and it shows only part of the wreck."
+
+[[place]]
+id = "m78"
+aka = "M78 NGC 2068"
+name = "Messier 78"
+at = [86.69, 0.08]
+far = "1300 ly"
+wide = 0.66
+pic = "euclid-first"
+tags = ["star", "new"]
+hook = "Euclid looks straight through the dust"
+text = "In ordinary light most of this nursery is hidden behind dark dust. Euclid's infrared eye gets through, and in this one picture it found more than 300,000 objects nobody had seen before. Some are planets drifting along without a star."
+
+[[place]]
+id = "orion"
+aka = "M42 NGC 1976 Great Nebula"
+name = "Orion Nebula"
+at = [83.79, -5.414]
+far = "1344 ly"
+pic = "file:orion"
+tags = ["star"]
+hook = "A star nursery you can see without a telescope"
+text = "Find the sword hanging from Orion's belt. Its fuzzy middle star is this. More than 3,000 stars show up in the picture, and four enormous young ones near the center light up the whole cloud."
+
+[[place]]
+id = "horsehead"
+aka = "Barnard 33 IC 434"
+name = "Horsehead Nebula"
+at = [85.25, -2.46]
+far = "1375 ly"
+wide = 0.55
+pic = "euclid-first"
+tags = ["star"]
+hook = "A storm cloud shaped like a chess knight"
+text = "The horse is a pillar of cold gas and dust standing in front of a glowing curtain. Euclid took this view in about an hour. Harsh light from nearby stars is slowly wearing the pillar away, and in about five million years it will be gone."
+
+[[place]]
+id = "tantrum"
+name = "Herbig-Haro 46/47"
+at = [126.43, -51.01]
+far = "1470 ly"
+wide = 0.058
+pic = "webb"
+tags = ["star"]
+hook = "Two baby stars throwing a tantrum"
+text = "A pair of young stars hides in the bright red middle. They swallow gas in gulps, and whenever they take in too much they shoot some of it back out. Thousands of years of that made the two long orange lobes."
+
+[[place]]
+id = "veil"
+aka = "NGC 6960 Cygnus Loop"
+name = "Veil Nebula"
+at = [312.75, 30.67]
+far = "2400 ly"
+wide = 3.4
+pic = "dss"
+tags = ["star"]
+hook = "The wreck of a star, six Moons wide"
+text = "A star about twenty times heavier than the Sun exploded here between 10,000 and 20,000 years ago. What is left is a bubble of glowing threads, still growing. If your eyes were sensitive enough, it would cover six full Moons in a row."
+
+[[place]]
+id = "southern-ring"
+aka = "NGC 3132"
+name = "Southern Ring"
+at = [151.757, -40.437]
+far = "2500 ly"
+wide = 0.028
+pic = "webb"
+tags = ["star"]
+hook = "A dying star's last breaths, in layers"
+text = "The star in the middle has been shedding gas and dust for thousands of years, and each shell is an older breath than the one inside it. It has a companion, and as the two circle each other they stir the pot."
+
+[[place]]
+id = "ring"
+aka = "M57 NGC 6720"
+name = "Ring Nebula"
+at = [283.396, 33.029]
+far = "2570 ly"
+wide = 0.03
+pic = "webb"
+tags = ["star"]
+hook = "A smoke ring about a light-year wide"
+text = "This is what a small star leaves when it dies. It isn't really a ring: we happen to be looking straight down a glowing barrel of gas. Webb counted about 20,000 dense knots of hydrogen in it."
+
+[[place]]
+id = "cats-eye"
+aka = "NGC 6543"
+name = "Cat's Eye Nebula"
+at = [269.639, 66.633]
+far = "3300 ly"
+pic = "file:cats-eye"
+tags = ["star"]
+hook = "A star that shed a layer every 1,500 years"
+text = "The bright eye in the middle is wrapped in at least eleven faint shells, like an onion. The star seems to have thrown one off about every 1,500 years, and nobody knows why it kept such a steady rhythm."
+
+[[place]]
+id = "butterfly"
+aka = "NGC 6302"
+name = "Butterfly Nebula"
+at = [258.435, -37.104]
+far = "3400 ly"
+wide = 0.04
+pic = "hubble"
+tags = ["star"]
+hook = "Wings hotter than 36,000 °F"
+text = "The wings are gas thrown off by a dying star, moving at about 600,000 miles an hour. At that speed you would get from Earth to the Moon in 24 minutes. The star itself is hidden behind the dark band of dust in the middle."
+
+[[place]]
+id = "trifid-lagoon"
+aka = "M20 M8 NGC 6514 NGC 6523"
+name = "Trifid and Lagoon"
+at = [270.9, -23.7]
+far = "4400 ly"
+wide = 2.5
+pic = "rubin"
+tags = ["star", "new"]
+hook = "Rubin opens its eyes"
+text = "The new Rubin Observatory in Chile has the largest digital camera ever built, and this was one of its first pictures: 678 shots, stacked over about seven hours. The small blue-and-pink cloud is the Trifid. The big pink one is the Lagoon."
+
+[[place]]
+id = "rosette"
+aka = "NGC 2237"
+name = "Rosette Nebula"
+at = [97.98, 4.94]
+far = "5200 ly"
+wide = 1.8
+pic = "dss"
+tags = ["star"]
+hook = "A rose hollowed out by its own stars"
+text = "The young stars in the middle were born from this cloud, and now their wind is blowing it away from the inside. The hole keeps growing. The whole flower is about 130 light-years across."
+
+[[place]]
+id = "wolf-rayet-140"
+name = "Wolf-Rayet 140"
+at = [305.1165, 43.8545]
+far = "5350 ly"
+wide = 0.0125
+pic = "webb"
+tags = ["star", "odd"]
+hook = "A clock made of dust"
+text = "Two huge stars swing close to each other once every eight years. Each time, their winds crash together and puff out a ring of dust. Webb counted 17 rings, which adds up to more than 130 years of history, laid out like a tree stump."
+
+[[place]]
+id = "pillars"
+aka = "M16 Eagle Nebula NGC 6611"
+name = "Pillars of Creation"
+at = [274.73, -13.8517]
+far = "6500 ly"
+pic = "file:pillars"
+tags = ["star"]
+hook = "Four light-years tall, and full of new stars"
+text = "The biggest pillar is about as tall as the distance from here to the nearest star. The pillars are cool gas and dust, and stars are forming inside them. The red spots at the edges are newborns, only a few hundred thousand years old."
+
+[[place]]
+id = "crab"
+aka = "M1 NGC 1952 supernova"
+name = "Crab Nebula"
+at = [83.633, 22.017]
+far = "6500 ly"
+wide = 0.085
+pic = "webb"
+tags = ["star"]
+hook = "Seen to explode in the year 1054"
+text = "Astronomers in China wrote down a new star so bright that it showed in daylight for 23 days. This is its debris. The core shrank to a ball about 12 miles wide that still spins 30 times every second."
+
+[[place]]
+id = "bubble"
+aka = "NGC 7635"
+name = "Bubble Nebula"
+at = [350.175, 61.191]
+far = "7100 ly"
+pic = "file:bubble"
+tags = ["star"]
+hook = "One star blew this, seven light-years wide"
+text = "A star 45 times heavier than the Sun is blowing so hard that it has inflated a bubble in the gas around it. The star sits up and to one side because the gas is thicker there and pushes back."
+
+[[place]]
+id = "carina"
+aka = "NGC 3372 Eta Carinae"
+name = "Carina Nebula"
+at = [161.274, -59.863]
+far = "7500 ly"
+pic = "file:carina"
+tags = ["star"]
+hook = "One of the stars in here could explode any day"
+text = "Near the middle sits Eta Carinae, a pair of giant stars millions of times brighter than the Sun. In the 1840s it flared up into the second-brightest star in the sky. It will end as a supernova, tomorrow or in several hundred thousand years."
+
+[[place]]
+id = "cliffs"
+aka = "NGC 3324 Carina"
+name = "Cosmic Cliffs"
+at = [159.213, -58.62]
+far = "7600 ly"
+pic = "file:cliffs"
+tags = ["star"]
+hook = "Webb's most famous landscape"
+text = "This is the edge of a giant bubble that young stars have carved out of a gas cloud. The highest peaks are about seven light-years tall. The mist rising from them is hot gas and dust streaming away under fierce starlight. In our sky the cliffs lie on their side, so this one picture is turned to stand up."
+
+[[place]]
+id = "cassiopeia-a"
+name = "Cassiopeia A"
+at = [350.85, 58.815]
+far = "11000 ly"
+wide = 0.115
+pic = "webb"
+tags = ["star"]
+hook = "The explosion everybody missed"
+text = "Light from this exploding star reached Earth about 350 years ago, and nobody seems to have written it down. The debris is still flying outwards. Iron and oxygen like the stuff in your blood get made and scattered in blasts like this one."
+
+[[place]]
+id = "westerlund-1"
+name = "Westerlund 1"
+at = [251.767, -45.851]
+far = "12000 ly"
+wide = 0.055
+pic = "webb"
+tags = ["star"]
+hook = "The most crowded neighborhood in the galaxy"
+text = "This is the biggest nearby cluster of young heavyweight stars. If the Sun sat in the middle of it, our night sky would hold hundreds of stars as bright as the full Moon. Most of them will explode within the next 40 million years."
+
+[[place]]
+id = "wr-124"
+name = "WR 124"
+at = [287.8777, 16.8606]
+far = "15000 ly"
+wide = 0.04
+pic = "webb"
+tags = ["star"]
+hook = "A star caught just before it blows"
+text = "This star has already thrown off about ten Suns' worth of gas and dust, which glows around it like petals. Few stars go through this stage and it doesn't last long, so catching one is luck. A supernova comes next."
+
+[[place]]
+id = "omega-centauri"
+aka = "NGC 5139"
+name = "Omega Centauri"
+at = [201.6839, -47.4933]
+far = "17090 ly"
+pic = "file:omega-centauri"
+tags = ["star", "hole"]
+hook = "Ten million stars in one ball"
+text = "This is probably the core of a small galaxy that the Milky Way swallowed long ago. Stars near its center move too fast for the number of stars you can see, which hints at a hidden black hole at least 8,200 times heavier than the Sun."
+
+[[place]]
+id = "light-echo"
+name = "V838 Monocerotis"
+at = [106.0202, -3.8452]
+far = "20000 ly"
+pic = "file:light-echo"
+tags = ["star", "odd"]
+hook = "An echo made of light"
+text = "In 2002 this star flared up to about 600,000 times the brightness of the Sun, then faded. The flash kept traveling outward, lighting up one shell of dust after another. It looks like an explosion, but the dust was there all along."
+
+[[place]]
+id = "m13"
+aka = "M13 NGC 6205"
+name = "Hercules Cluster of stars"
+at = [250.42, 36.46]
+far = "23000 ly"
+wide = 0.32
+pic = "sdss"
+tags = ["star"]
+hook = "We sent these stars a letter in 1974"
+text = "The giant Arecibo dish beamed a three-minute radio message at this ball of several hundred thousand stars. It described our numbers, our DNA and what we look like. The message has been traveling for half a century. It has about 23,000 years to go."
+
+[[place]]
+id = "milky-way-heart"
+name = "The heart of the Milky Way"
+at = [266.4168, -29.0078]
+far = "26700 ly"
+wide = 1.6
+pic = "2mass"
+tags = ["big"]
+hook = "The middle of our own galaxy, minus the dust"
+text = "Dust hides this place from our eyes, so this picture uses infrared light, which slips through. The bright knot is the exact center of the galaxy. Stars there are packed about a million times more tightly than the ones around us."
+
+[[place]]
+id = "sagittarius-a"
+aka = "Sgr A* Milky Way black hole galactic center center"
+name = "Sagittarius A*"
+at = [266.41684, -29.00781]
+far = "26700 ly"
+pic = "file:sagittarius-a"
+tags = ["hole"]
+hook = "The black hole we all orbit"
+text = "This is a real picture, made by linking radio telescopes across the whole planet. The orange is hot gas whipping around at close to the speed of light, and the dark middle is the shadow of something four million times heavier than the Sun. From here it looks as big as a doughnut on the Moon."
+
+[[place]]
+id = "sixty-million-stars"
+name = "Sixty million stars"
+at = [268.6, -29.6]
+far = "26700 ly"
+wide = 0.12
+pic = "euclid-bulge"
+tags = ["new"]
+hook = "Keep zooming. It never stops being stars."
+text = "Euclid was built to look at far-off galaxies, but in March 2025 it spent about a day staring into the crowded middle of our own. The full picture came out in June 2026 and holds more than 60 million stars. This is one small piece of it."
+
+# ---------------------------------------------------------------- next door
+
+[[place]]
+id = "large-magellanic-cloud"
+aka = "LMC"
+name = "Large Magellanic Cloud"
+at = [80.0, -68.8]
+far = "163000 ly"
+wide = 9.0
+pic = "dss"
+tags = ["big"]
+hook = "The galaxy next door, visible by eye"
+text = "Anyone in the southern half of the world can see this small galaxy on a dark night. It looks like a scrap of the Milky Way that came loose. In 1987 a star blew up in it, the closest supernova in almost four centuries."
+
+[[place]]
+id = "tarantula"
+aka = "30 Doradus NGC 2070"
+name = "Tarantula Nebula"
+at = [84.698, -69.095]
+far = "163000 ly"
+pic = "file:tarantula"
+tags = ["star"]
+hook = "It would cast shadows if it were closer"
+text = "This is the biggest and brightest star nursery in our galactic neighborhood. If it were as near as the Orion Nebula, it would be bright enough to throw shadows at night. The sparkling blue stars have blown the hole in the middle."
+
+[[place]]
+id = "small-magellanic-cloud"
+aka = "SMC 47 Tucanae NGC 104"
+name = "Small Magellanic Cloud"
+at = [10.6, -72.6]
+far = "200000 ly"
+wide = 5.2
+pic = "dss"
+tags = ["big"]
+hook = "A dwarf galaxy being pulled apart"
+text = "Its bigger sister and the Milky Way have been tugging this little galaxy out of shape for billions of years. The bright ball at the upper right isn't part of it. That is 47 Tucanae, a star cluster in our own galaxy that happens to be in the way."
+
+[[place]]
+id = "ngc-346"
+name = "NGC 346"
+at = [14.77, -72.18]
+far = "200000 ly"
+wide = 0.065
+pic = "webb"
+tags = ["star"]
+hook = "How stars were born when the universe was young"
+text = "The Small Magellanic Cloud has very little of anything heavier than helium, just like galaxies did ten billion years ago. So watching stars form here is a bit like looking back in time without leaving the neighborhood."
+
+[[place]]
+id = "ngc-602"
+name = "NGC 602"
+at = [22.383, -73.56]
+far = "200000 ly"
+wide = 0.06
+pic = "hubble"
+tags = ["star"]
+hook = "A geode with stars for crystals"
+text = "Bright young stars have hollowed out the cloud they came from, and the walls glow in their light. It sits at the quiet far end of the Small Magellanic Cloud. The specks showing through the gas are whole galaxies, far behind."
+
+[[place]]
+id = "andromeda"
+aka = "M31 NGC 224"
+name = "Andromeda Galaxy"
+at = [10.685, 41.269]
+far = "2.5 Mly"
+wide = 3.2
+pic = "dss"
+tags = ["big", "crash"]
+hook = "The farthest thing you can see with bare eyes"
+text = "Andromeda is bigger than the Milky Way and wider than six full Moons in our sky. For a century we expected the two to collide. A 2025 study puts the odds at about fifty-fifty over the next ten billion years."
+
+[[place]]
+id = "triangulum"
+aka = "M33 NGC 598"
+name = "Triangulum Galaxy"
+at = [23.462, 30.66]
+far = "2.73 Mly"
+wide = 1.05
+pic = "eso"
+tags = ["big"]
+hook = "The third big galaxy in our family"
+text = "Andromeda, the Milky Way and this one are the three large members of our local group. The rest are dozens of dwarfs. The pink spots are nurseries, and the one near the edge is among the largest known anywhere."
+
+# ---------------------------------------------------------------- nearby galaxies
+
+[[place]]
+id = "hidden-galaxy"
+aka = "IC 342"
+name = "The Hidden Galaxy"
+at = [56.702, 68.096]
+far = "11 Mly"
+wide = 0.42
+pic = "euclid-first"
+black = 95
+tags = ["odd"]
+hook = "It would be famous if we weren't in the way"
+text = "This big spiral sits right behind the dusty disk of the Milky Way, which blocks most of its light. Without the dust you could see it with bare eyes. Euclid's infrared camera looks through. Its catalog name is IC 342."
+
+[[place]]
+id = "sculptor"
+aka = "NGC 253 Silver Coin"
+name = "Sculptor Galaxy"
+at = [11.8755, -25.2895]
+far = "11.4 Mly"
+pic = "file:sculptor"
+tags = ["big"]
+hook = "Found by Caroline Herschel in 1783"
+text = "She was sweeping the sky for comets and found a galaxy instead, long before anyone knew what a galaxy was. It is making stars at a furious pace, and the pressure blows fountains of gas out of its middle."
+
+[[place]]
+id = "m81-m82"
+aka = "M81 M82 NGC 3031"
+name = "Bode's Galaxy and the Cigar"
+at = [148.9, 69.35]
+far = "12 Mly"
+wide = 1.05
+pic = "euclid-north"
+tags = ["new", "crash"]
+hook = "A near miss that set one of them on fire"
+text = "These two swept past each other a few hundred million years ago. The big spiral barely noticed. The small one, at the top, was stirred up so badly that it has been bursting with new stars ever since. This view is from Euclid's first big release, in November 2026."
+
+[[place]]
+id = "cigar"
+aka = "M82 NGC 3034"
+name = "Cigar Galaxy"
+at = [148.979, 69.682]
+far = "12 Mly"
+pic = "file:cigar"
+tags = ["crash"]
+hook = "A galaxy blowing its top"
+text = "Stars are being born here about ten times faster than in the whole Milky Way. The biggest of them explode soon after, and together they drive a hot red wind out of the galaxy's top and bottom."
+
+[[place]]
+id = "centaurus-a"
+aka = "NGC 5128"
+name = "Centaurus A"
+at = [201.365, -43.019]
+far = "12.4 Mly"
+pic = "file:centaurus-a"
+tags = ["hole", "crash"]
+hook = "It ate a spiral galaxy, and it shows"
+text = "The dusty belt is what remains of a spiral galaxy that fell in. The meal feeds a black hole about 55 million times heavier than the Sun, which fires out two jets longer than the galaxy itself. The jets are invisible to our eyes; here they are drawn from X-ray and radio images."
+
+[[place]]
+id = "southern-pinwheel"
+aka = "M83 NGC 5236"
+name = "Southern Pinwheel"
+at = [204.254, -29.866]
+far = "15 Mly"
+wide = 0.25
+pic = "hubble"
+tags = ["big"]
+hook = "A spiral that keeps setting off fireworks"
+text = "Astronomers have watched six stars explode in this galaxy since the 1920s, while the Milky Way hasn't shown us one in more than 400 years. Red patches are clouds where new stars are lighting up. Its catalog name is Messier 83."
+
+[[place]]
+id = "pinwheel"
+aka = "M101 NGC 5457"
+name = "Pinwheel Galaxy"
+at = [210.802, 54.349]
+far = "21 Mly"
+wide = 0.46
+pic = "sdss"
+tags = ["big"]
+hook = "Nearly twice as wide as the Milky Way"
+text = "In May 2023 an amateur astronomer in Japan noticed a new dot in one of the arms. It was a star exploding, one of the nearest in years, and within hours telescopes all over the world had turned to look. It is Messier 101 in the catalogs."
+
+[[place]]
+id = "fireworks"
+aka = "NGC 6946"
+name = "Fireworks Galaxy"
+at = [308.718, 60.154]
+far = "25 Mly"
+wide = 0.2
+pic = "panstarrs"
+tags = ["star"]
+hook = "Ten supernovae in a hundred years"
+text = "A galaxy like ours manages one or two exploding stars a century. This one, half the size, has shown us ten since 1917. The hundreds of dots in front are stars in our own galaxy, which we have to look through to see it."
+
+[[place]]
+id = "whirlpool"
+aka = "M51 NGC 5194"
+name = "Whirlpool Galaxy"
+at = [202.468, 47.213]
+far = "28 Mly"
+pic = "file:whirlpool"
+tags = ["crash"]
+hook = "The first spiral anyone ever saw"
+text = "In 1845 Lord Rosse pointed the world's biggest telescope at this smudge and drew a spiral. Nobody had seen one before. The small yellow galaxy has been swinging past for hundreds of millions of years, and its pull keeps the arms so sharp."
+
+[[place]]
+id = "spiral-6744"
+name = "NGC 6744"
+at = [287.442, -63.857]
+far = "30 Mly"
+wide = 0.35
+pic = "eso"
+tags = ["big"]
+hook = "A postcard of home, taken from somewhere else"
+text = "Nobody has ever photographed the Milky Way from outside, because nothing we built has left it. This spiral is one of the closest matches we know. If it were ours, we would live about halfway out from the center."
+
+[[place]]
+id = "sombrero"
+aka = "M104 NGC 4594"
+name = "Sombrero Galaxy"
+at = [189.997, -11.623]
+far = "31 Mly"
+pic = "file:sombrero"
+tags = ["hole"]
+hook = "A hat with a billion-Sun black hole inside"
+text = "We see this galaxy almost edge on, so its dust makes a dark brim around a glowing crown. Close to 2,000 star clusters swarm around it, about ten times as many as the Milky Way has. The black hole at the center is around a billion times heavier than the Sun."
+
+[[place]]
+id = "phantom"
+aka = "M74 NGC 628"
+name = "Phantom Galaxy"
+at = [24.174, 15.783]
+far = "32 Mly"
+wide = 0.19
+pic = "legacy"
+zoom = "webb"
+tags = ["big"]
+hook = "Zoom into the middle and Webb takes over"
+text = "This is about as tidy as spiral galaxies get. It is so faint in small telescopes that amateur astronomers named it the Phantom. Keep zooming into the center and Webb's picture takes over, with the dust glowing like embers."
+
+[[place]]
+id = "needle"
+aka = "NGC 4565"
+name = "Needle Galaxy"
+at = [189.087, 25.988]
+far = "40 Mly"
+wide = 0.28
+pic = "legacy"
+tags = ["big"]
+hook = "A whole galaxy, seen from the side"
+text = "Spirals are astonishingly flat, and this one happens to be turned exactly edge on. From out there, the Milky Way would look much like this: a thin line of stars and dust with a bulge in the middle."
+
+[[place]]
+id = "m61"
+aka = "M61 NGC 4303"
+name = "Messier 61"
+at = [185.479, 4.474]
+far = "55 Mly"
+wide = 0.13
+pic = "rubin"
+tags = ["new", "crash"]
+hook = "Rubin found its tail on the very first try"
+text = "People have photographed this spiral for more than a century. Then Rubin's first pictures revealed a faint trail of stars beside it that everybody had missed. It is about 163,000 light-years long, all that's left of a small galaxy that came too close."
+
+[[place]]
+id = "lost-galaxy"
+aka = "NGC 4535"
+name = "The Lost Galaxy"
+at = [188.585, 8.198]
+far = "54 Mly"
+wide = 0.15
+pic = "rubin"
+tags = ["new"]
+hook = "Named by an amateur who could barely see it"
+text = "In a small telescope this galaxy is a ghost that seems to come and go, which is how it got the name in the 1950s. Rubin has no such trouble. Every blue bead along the arms is a cluster of young stars."
+
+[[place]]
+id = "treasure-chest"
+aka = "Virgo Cluster Rubin first look"
+name = "Rubin's treasure chest"
+at = [187.55, 7.75]
+far = "54 Mly"
+wide = 2.3
+pic = "rubin"
+tags = ["new", "big"]
+hook = "About ten million galaxies in one picture"
+text = "This corner of the Virgo Cluster was one of Rubin's first targets: 1,185 exposures over seven nights. The big soft glows are nearby galaxies. Zoom in anywhere and the dark gaps fill up with tiny ones, millions of them, almost none ever looked at by a human."
+
+[[place]]
+id = "m87"
+aka = "M87 NGC 4486 Virgo"
+name = "Messier 87"
+at = [187.706, 12.391]
+far = "54 Mly"
+wide = 0.17
+pic = "legacy"
+tags = ["hole", "big"]
+hook = "The giant in the middle of the Virgo Cluster"
+text = "This galaxy got huge by swallowing its neighbors, and it now holds several trillion stars. It has no arms and hardly any new stars. What it does have is one of the biggest black holes in our part of the universe, and you can go and see it."
+next = "m87-black-hole"
+
+[[place]]
+id = "m87-black-hole"
+name = "M87's black hole"
+at = [187.7059, 12.39112]
+far = "54 Mly"
+pic = "file:m87-black-hole"
+tags = ["hole"]
+hook = "The first photo ever taken of a black hole"
+text = "It took eight observatories around the world, working as one telescope as big as Earth, and the picture came out in April 2019. The bright ring is hot gas and bent light. Our whole solar system would fit inside the dark part. It weighs 6.5 billion Suns."
+
+[[place]]
+id = "spanish-dancer"
+aka = "NGC 1566"
+name = "The Spanish Dancer"
+at = [65.002, -54.938]
+far = "60 Mly"
+wide = 0.17
+pic = "euclid"
+tags = ["new"]
+hook = "Euclid's newest pictures include this twirl"
+text = "The arms of this galaxy really do look like a swirling skirt. The view comes from Euclid's first big release, in November 2026, which covers about a twentieth of the whole sky at this sharpness. Zoom in and look for galaxies hiding behind the skirt."
+
+[[place]]
+id = "great-barred-spiral"
+aka = "NGC 1365"
+name = "Great Barred Spiral"
+at = [53.4016, -36.1404]
+far = "60 Mly"
+wide = 0.23
+pic = "legacy"
+tags = ["big", "hole"]
+hook = "Twice as wide as our galaxy, with a straight bar"
+text = "About two thirds of spiral galaxies have a bar of stars across the middle, and ours does too. This one is among the biggest and most graceful. The bar funnels gas inward, which feeds new stars and a black hole."
+
+[[place]]
+id = "fornax-a"
+aka = "NGC 1316"
+name = "Fornax A"
+at = [50.674, -37.208]
+far = "62 Mly"
+wide = 0.32
+pic = "euclid-south"
+black = 60
+tags = ["new", "crash", "hole"]
+hook = "Full of ripples from the galaxies it ate"
+text = "Look for the faint shells and loops around the bright middle. They are the stirred-up remains of galaxies that fell in over the last three billion years. The small spiral above it could be next. The view is from Euclid's November 2026 release."
+
+[[place]]
+id = "barred-1300"
+name = "NGC 1300"
+at = [49.921, -19.411]
+far = "61 Mly"
+wide = 0.125
+pic = "legacy"
+zoom = "hubble"
+tags = ["big"]
+hook = "As drawn by someone with very steady hands"
+text = "Two perfect arms, one straight bar and, right in the center, a second tiny spiral about 3,000 light-years wide. Zoom in to find it: Hubble's picture takes over in the middle."
+
+[[place]]
+id = "antennae"
+aka = "NGC 4038 NGC 4039"
+name = "The Antennae"
+at = [180.471, -18.88]
+far = "65 Mly"
+wide = 0.15
+pic = "legacy"
+zoom = "hubble"
+tags = ["crash"]
+hook = "Two galaxies, halfway through a crash"
+text = "A few hundred million years ago these were two ordinary spirals. Now they are tangled together, and the shock is lighting up thousands of new star clusters. Stars almost never hit each other in a crash like this. There is too much room between them."
+
+[[place]]
+id = "eyes"
+aka = "NGC 4438"
+name = "The Eyes"
+at = [94.09, -21.37]
+far = "80 Mly"
+wide = 0.11
+pic = "legacy"
+zoom = "hubble"
+tags = ["crash"]
+hook = "A slow-motion collision that stares back"
+text = "Two spirals are brushing past each other, and the bigger one is stripping stars from the smaller. The long streamer on the right is part of the damage. In about a billion years they should settle down as a single galaxy."
+
+[[place]]
+id = "polar-ring"
+name = "NGC 4650A"
+at = [191.205, -40.714]
+far = "130 Mly"
+wide = 0.05
+pic = "legacy"
+zoom = "hubble"
+tags = ["odd", "crash"]
+hook = "A galaxy wearing another one sideways"
+text = "The yellow part is an ordinary flat disk of old stars. The blue ring goes right over its poles, at a right angle. It was probably made when two galaxies hit each other at just that angle. Only about a hundred like it are known."
+
+[[place]]
+id = "condor"
+aka = "NGC 6872"
+name = "Condor Galaxy"
+at = [304.23, -70.77]
+far = "212 Mly"
+wide = 0.15
+pic = "legacy"
+tags = ["big", "crash"]
+hook = "Over 500,000 light-years from tip to tip"
+text = "This is one of the largest spirals we know, about five times as wide as the Milky Way. The small galaxy just above the center did it: its pull stretched the arms and set off new stars all the way out to the blue wing tip."
+
+[[place]]
+id = "jellyfish"
+name = "Jellyfish Galaxy"
+at = [243.36, -60.758]
+far = "220 Mly"
+wide = 0.042
+pic = "hubble"
+tags = ["odd", "crash"]
+hook = "A galaxy losing its gas to the wind"
+text = "This spiral is falling into a cluster of galaxies filled with hot, thin gas. It is moving so fast that the headwind tears its own gas away in long blue streamers, and stars are being born in the tail. When the gas is gone, no new stars will form."
+
+[[place]]
+id = "perseus-cluster"
+aka = "Abell 426 NGC 1275"
+name = "Perseus Cluster"
+at = [49.951, 41.512]
+far = "240 Mly"
+wide = 0.66
+pic = "euclid-first"
+tags = ["big"]
+hook = "A thousand galaxies in one city"
+text = "Every fuzzy patch is a galaxy with billions of stars, and all of them are held together by gravity. Euclid counted about a thousand in the cluster and another hundred thousand far behind it. This is one of the heaviest things in the nearby universe."
+
+[[place]]
+id = "arp-220"
+name = "Arp 220"
+at = [233.7383, 23.5032]
+far = "250 Mly"
+wide = 0.028
+pic = "webb"
+tags = ["crash"]
+hook = "Two galaxies becoming one, as bright as a trillion Suns"
+text = "Two spirals started merging here about 700 million years ago, and their centers are now only 1,200 light-years apart. Packed into the middle is as much gas as the entire Milky Way holds, and it is turning into stars at full speed."
+
+[[place]]
+id = "stephans-quintet"
+name = "Stephan's Quintet"
+at = [338.9975, 33.9607]
+far = "290 Mly"
+pic = "file:stephans-quintet"
+tags = ["crash"]
+hook = "Five galaxies, and one is an impostor"
+text = "Four of these are locked in a slow dance and keep crashing into each other. The fifth, the speckled one on the left, is just standing in front: it is seven times closer to us. You may have met them before, as the angels who talk at the start of It's a Wonderful Life."
+
+[[place]]
+id = "mice"
+aka = "NGC 4676"
+name = "The Mice"
+at = [191.5442, 30.7272]
+far = "300 Mly"
+wide = 0.075
+pic = "hubble"
+tags = ["crash"]
+hook = "Two galaxies with very long tails"
+text = "They have already passed through each other once, and gravity pulled out the tails. They will swing around and collide again and again until they become one galaxy. All of that takes a few hundred million years."
+
+[[place]]
+id = "rose"
+aka = "Arp 273"
+name = "The Rose"
+at = [35.3779, 39.3663]
+far = "300 Mly"
+wide = 0.058
+pic = "hubble"
+tags = ["crash"]
+hook = "A smaller galaxy dived through this one"
+text = "The big spiral has been pulled into the shape of a flower. The culprit is its stem, the thin galaxy below, which probably went straight through it. The sprinkle of blue along the top is clusters of hot young stars."
+
+[[place]]
+id = "coma-cluster"
+aka = "Abell 1656"
+name = "Coma Cluster"
+at = [195.0, 27.97]
+far = "330 Mly"
+wide = 0.42
+pic = "legacy"
+tags = ["big"]
+hook = "Where we first noticed that most of the universe is missing"
+text = "In 1933 Fritz Zwicky measured how fast these galaxies move. They were going far too quickly: the cluster should have flown apart. Something unseen had to be holding it together. He called it dark matter, and we still don't know what it is."
+
+[[place]]
+id = "penguin"
+aka = "Arp 142"
+name = "The Penguin and the Egg"
+at = [144.434, 2.7575]
+far = "326 Mly"
+wide = 0.0325
+pic = "webb"
+tags = ["crash", "odd"]
+hook = "Exactly what it looks like"
+text = "The penguin used to be a normal spiral, until it swept past the egg and got bent out of shape. The two have been dancing for 25 to 75 million years. The center of the old spiral now makes the penguin's eye."
+
+[[place]]
+id = "tadpole"
+aka = "Arp 188"
+name = "Tadpole Galaxy"
+at = [241.54, 55.4252]
+far = "420 Mly"
+wide = 0.08
+pic = "hubble"
+tags = ["crash"]
+hook = "A tail 280,000 light-years long"
+text = "A small galaxy cut across in front of this one and dragged a stream of stars and gas out behind it. The tail alone is almost three times as long as the Milky Way is wide. Behind it are about 6,000 more galaxies, if you care to count."
+
+[[place]]
+id = "perfect-ten"
+name = "The Perfect Ten"
+at = [47.8288, 1.3153]
+far = "440 Mly"
+wide = 0.018
+pic = "hubble"
+tags = ["crash", "odd"]
+hook = "One and zero, side by side"
+text = "The one went through the zero. The collision sent a ripple outward, like a stone dropped into a pond, and new blue stars lit up along it. The reddish smudge on the ring is probably what is left of the original center."
+
+[[place]]
+id = "cartwheel"
+name = "Cartwheel Galaxy"
+at = [9.421, -33.712]
+far = "500 Mly"
+wide = 0.04
+pic = "webb"
+tags = ["crash"]
+hook = "A bullseye, 440 million years later"
+text = "A smaller galaxy plunged through the middle of a big spiral, and the shock has been spreading ever since. The outer ring has been growing for about 440 million years, and it leaves new stars wherever it goes."
+
+[[place]]
+id = "hercules-cluster"
+name = "Hercules Galaxy Cluster"
+at = [241.3, 17.72]
+far = "500 Mly"
+wide = 0.36
+pic = "legacy"
+tags = ["big", "crash"]
+hook = "A rush hour of colliding spirals"
+text = "Old, settled clusters are full of round yellow galaxies. This one is young and messy, with spirals everywhere, many of them bumping into each other. Pick any pair and zoom in."
+
+[[place]]
+id = "einstein-ring"
+aka = "NGC 6505 Einstein ring"
+name = "Altieri's Ring"
+at = [267.7809, 65.5308]
+far = "590 Mly"
+wide = 0.0032
+pic = "euclid-ring"
+black = 150
+round = true
+tags = ["lens", "odd"]
+hook = "It hid in plain sight for 140 years"
+text = "The glowing blob is a galaxy known since 1884. In 2023 Bruno Altieri looked at one of Euclid's first test images and saw a perfect ring around its center. It is the light of a second galaxy, more than four billion light-years away and directly behind, bent into a circle by gravity."
+
+[[place]]
+id = "hoags-object"
+name = "Hoag's Object"
+at = [229.3108, 21.5856]
+far = "600 Mly"
+wide = 0.0165
+pic = "hubble"
+tags = ["odd"]
+hook = "Nobody is sure how this happened"
+text = "A ball of old yellow stars, a gap, then a perfect ring of young blue ones. No crash remains, no culprit in sight. Look through the gap at about one o'clock and you will find another ring galaxy, far behind this one."
+
+[[place]]
+id = "shapley"
+name = "Shapley Supercluster"
+at = [201.99, -31.49]
+far = "650 Mly"
+wide = 0.2
+pic = "legacy"
+tags = ["big"]
+hook = "The heaviest thing for a billion light-years around"
+text = "This is one cluster out of about 25 that sit close together here. Their combined gravity is so strong that it tugs on the Milky Way, and on everything near us, from 650 million light-years away."
+
+[[place]]
+id = "voorwerp"
+name = "Hanny's Voorwerp"
+at = [145.2656, 34.7292]
+far = "650 Mly"
+pic = "file:voorwerp"
+tags = ["odd", "hole"]
+hook = "A schoolteacher found it on her computer"
+text = "In 2007 Hanny van Arkel, a Dutch teacher sorting galaxy photos online for a science project, asked what the green blob was. Nobody knew. It is a cloud of gas as big as a galaxy, still glowing from a black hole's blaze that has since gone out. Voorwerp is Dutch for thing."
+
+[[place]]
+id = "bootes-void"
+name = "The Boötes Void"
+at = [222.5, 46.0]
+far = "700 Mly"
+view = 190
+face = [300, 0]
+tags = ["big", "odd"]
+hook = "A hole in the map, 330 million light-years wide"
+text = "Astronomers ran into this hole in 1981. Big galaxies are almost missing here, and even DESI's deep new survey finds only about a third of the usual crowd. If the Milky Way sat in the middle, we might not have learned that other galaxies exist until the 1960s."
+ring = 50
+
+[[place]]
+id = "great-wall"
+name = "The Sloan Great Wall"
+at = [187.0, 1.0]
+far = "340 Mpc"
+view = 330
+face = [190, -80]
+tags = ["big"]
+hook = "A wall of galaxies more than a billion light-years long"
+text = "Galaxies aren't spread evenly. They line up in threads and walls with empty bubbles in between, like suds in a sink. This wall, arching across the middle, was found in 2003 and is one of the largest structures we know. Every speck you see is a galaxy that a telescope has measured."
+
+# ---------------------------------------------------------------- far away
+
+[[place]]
+id = "ic-1101"
+name = "IC 1101"
+at = [227.7337, 5.7445]
+far = "z 0.078"
+wide = 0.065
+pic = "legacy"
+tags = ["big"]
+hook = "One of the biggest galaxies ever found"
+text = "The bright part is already several times wider than the Milky Way, and a faint haze of stars reaches much farther out. It grew by eating the other galaxies in its cluster. The thin blue line below it is a separate galaxy, seen exactly from the side."
+
+[[place]]
+id = "bullet-cluster"
+aka = "1E 0657"
+name = "Bullet Cluster"
+at = [104.6292, -55.9469]
+far = "z 0.296"
+wide = 0.095
+pic = "hubble"
+tags = ["crash", "big"]
+hook = "The best evidence we have for dark matter"
+text = "Two clusters of galaxies went straight through each other. The hot gas, in pink, collided and got stuck in the middle. But most of the weight, mapped in blue, sailed on. So whatever makes up most of the weight isn't gas, and it doesn't bump into itself."
+
+[[place]]
+id = "pandoras-cluster"
+aka = "Abell 2744"
+name = "Pandora's Cluster"
+at = [3.586, -30.4]
+far = "z 0.308"
+wide = 0.1
+pic = "webb"
+tags = ["crash", "lens"]
+hook = "At least four clusters in one enormous pile-up"
+text = "So much mass has gathered here that it bends light like a magnifying glass. Webb uses it as a second telescope: the faint red streaks and arcs are galaxies far behind it, brightened and stretched."
+
+[[place]]
+id = "dragon-arc"
+name = "The Dragon"
+at = [39.97, -1.577]
+far = "z 0.375"
+wide = 0.048
+pic = "hubble"
+tags = ["lens"]
+hook = "One galaxy, five times over"
+text = "Just below the middle is a long stretched arc with a head and a tail. It is a single spiral galaxy, far behind this cluster, whose light reaches us by several routes at once. We see five copies of it, joined into a dragon. The cluster is Abell 370."
+
+[[place]]
+id = "first-deep-field"
+aka = "SMACS 0723"
+name = "Webb's First Deep Field"
+at = [110.827, -73.454]
+far = "z 0.388"
+wide = 0.04
+pic = "webb"
+tags = ["lens", "big"]
+hook = "A grain of sand, held at arm's length"
+text = "That is how much sky this picture covers, and it is packed with thousands of galaxies. It was Webb's first full-color picture, shown in July 2022. The curved streaks are distant galaxies whose light has been bent around the cluster in the middle."
+
+[[place]]
+id = "christmas-tree-cluster"
+name = "The Christmas Tree Cluster"
+at = [64.037, -24.072]
+far = "z 0.396"
+wide = 0.037
+pic = "webb"
+tags = ["lens"]
+hook = "It twinkles, over months"
+text = "The galaxies here act as a giant magnifying glass. Webb looked four times over about four months and found 14 things that flickered, mostly single stars in galaxies far behind, briefly magnified thousands of times. The astronomers gave it the nickname."
+
+[[place]]
+id = "smiley"
+name = "The Smile"
+at = [159.6816, 48.8216]
+far = "z 0.43"
+wide = 0.015
+pic = "hubble"
+tags = ["lens", "odd"]
+hook = "The universe, in a good mood"
+text = "The eyes are two bright galaxies. The smile and the outline of the face are the light of galaxies far behind them, bent into arcs by gravity. Einstein predicted that this could happen. He didn't expect anyone would ever see it."
+
+[[place]]
+id = "horseshoe"
+name = "Cosmic Horseshoe"
+at = [177.1375, 19.5016]
+far = "z 0.446"
+pic = "file:horseshoe"
+crop = [0.697, 0.573, 0.3]
+tags = ["lens", "hole"]
+hook = "A lucky ring, and a monster in the middle"
+text = "The orange galaxy is so heavy that it bends the light of the blue one behind it almost all the way around. In 2025 astronomers used the ring to weigh the black hole in the center. It came out at 36 billion Suns, one of the heaviest ever measured."
+
+[[place]]
+id = "el-gordo"
+name = "El Gordo"
+at = [15.74, -49.262]
+far = "z 0.87"
+wide = 0.036
+pic = "webb"
+tags = ["big", "lens"]
+hook = "The fat one"
+text = "That's what the name means. It is the heaviest cluster known from the time when the universe was half its present age, and it weighs about two million billion Suns. Look for the thin red line, a galaxy so stretched that astronomers call it La Flaca, the thin one."
+
+[[place]]
+id = "euclid-map"
+name = "Euclid's first map"
+at = [57.0, -42.0]
+far = "z 1.3"
+view = 9500
+face = [330, -8]
+tags = ["new", "big"]
+hook = "Galaxies nobody had placed on a map until November 2026"
+text = "Euclid measures how far away galaxies are by splitting their light. Its first big release covers about a twentieth of the sky. These are its surest distances, mostly for galaxies whose light left eight to ten billion years ago. Five more years of this are coming."
+pull = 0
+only = 4
+
+[[place]]
+id = "ton-618"
+name = "TON 618"
+at = [187.104, 31.4772]
+far = "z 2.219"
+wide = 0.03
+pic = "sdss"
+tags = ["hole", "odd"]
+hook = "That blue dot outshines a hundred galaxies"
+text = "It looks like a dull star, and was cataloged as one in 1957. It is a black hole swallowing gas so greedily that we can see it across most of the universe. Estimates of its weight run from 40 to 66 billion Suns, which would make it one of the heaviest things anyone has found."
+
+[[place]]
+id = "ultra-deep-field"
+name = "Hubble Ultra Deep Field"
+at = [53.1625, -27.7914]
+far = "z 3"
+wide = 0.045
+pic = "hubble"
+tags = ["big"]
+hook = "They pointed it at nothing"
+text = "Hubble stared at an almost empty bit of sky, a tenth as wide as the full Moon, for a total of eleven days. It found about 10,000 galaxies. Nearly every dot here is one. The smallest and reddest are among the first that ever formed."
+
+[[place]]
+id = "earendel"
+name = "Earendel"
+at = [24.3547, -8.457]
+far = "z 6.2"
+wide = 0.037
+pic = "webb"
+tags = ["lens", "star"]
+hook = "Perhaps the farthest single star we can see"
+text = "A cluster of galaxies in front happens to magnify this one speck by thousands of times. It sits on the thin red arc. Its light left when the universe was less than a billion years old. A 2025 study suspects it is a small cluster of stars, and the argument goes on."
+
+[[place]]
+id = "webb-needle"
+name = "Webb's needles"
+at = [53.15, -27.8]
+far = "z 9"
+view = 13500
+face = [320, 20]
+tags = ["big"]
+hook = "Tiny patches of sky, incredibly deep"
+text = "Webb sees farther than any telescope before it, but only through a keyhole. So on a map its galaxies form long thin needles that all point back at us. The far ends are the earliest galaxies we have measured, from when the universe was about 300 million years old."
+pull = 0
+only = 6
+
+[[place]]
+id = "jades-z14"
+name = "JADES-GS-z14-0"
+at = [53.08311, -27.85529]
+far = "z 14.18"
+wide = 0.0014
+pic = "webb"
+round = true
+tags = ["odd"]
+hook = "A galaxy from the first 300 million years"
+text = "It is the orange smudge in the middle. The blue one touching it is much closer to us and has nothing to do with it. Astronomers were startled by how bright it is for something so young. The record has since gone to MoM-z14, which Webb sees as it was 280 million years after the Big Bang."
+
+[[place]]
+id = "cold-spot"
+name = "The Cold Spot"
+at = [48.77, -19.58]
+far = "z 1100"
+view = 6000
+face = [48.77, -19.58]
+tags = ["odd", "big"]
+hook = "A chill in the oldest light there is"
+text = "The glow left over from the Big Bang is almost the same temperature everywhere. This patch is colder than it should be, by less than a thousandth of a degree, and larger than chance would easily explain. Several ideas have been tried. None has settled it."
+ring = 1219
+glow = 1
+

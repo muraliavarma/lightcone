@@ -1,87 +1,90 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lightcone — unfold the real universe</title>
-<meta name="description" content="Unfold real telescope imagery into a 3D map of up to 2.8 million measured galaxies, quasars, and stars. Explore DESI DR1 by distance and cosmic time.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05070B">
-<meta property="og:title" content="Lightcone — unfold the real universe">
-<meta property="og:description" content="The photographed sky and its measured depth, in one continuous map.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://lightcone.murlax.com">
-<meta property="og:image" content="https://lightcone.murlax.com/data/home_coma_dr11.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='5' fill='%23D9A84E'/%3E%3Cpath d='M32 3 11 57h42z' fill='none' stroke='%23E9E4D8' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=3">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lightcone: from your backyard to the beginning of time</title>
+  <meta name="description" content="Fly from your own night sky to the first light in the universe. Every star and galaxy you pass is real, measured by a telescope.">
+  <link rel="canonical" href="https://lightcone.murlax.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lightcone.murlax.com/">
+  <meta property="og:title" content="Lightcone: from your backyard to the beginning of time">
+  <meta property="og:description" content="Fly from your own night sky to the first light in the universe. Every star and galaxy you pass is real.">
+  <meta property="og:image" content="https://lightcone.murlax.com/og.jpg">
+  <meta property="og:image:alt" content="The cosmic web: millions of galaxies strung along threads, colored by distance">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/besley-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/libre-franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="src/cosmos.js"><link rel="modulepreload" href="src/camera.js"><link rel="modulepreload" href="src/gl.js"><link rel="modulepreload" href="src/photo.js">
+  <link rel="modulepreload" href="src/scene.js"><link rel="modulepreload" href="src/stops.js"><link rel="modulepreload" href="src/ui.js">
+  <link rel="preload" href="data/places.json" as="fetch" crossorigin><link rel="preload" href="data/sky.json" as="fetch" crossorigin>
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
-
-<canvas id="stage"></canvas>
-
-<div id="hud">
-
-  <header class="tl">
-    <h1>Lightcone</h1>
-    <p>every dot is a real measurement</p>
+  <header>
+    <a id="brand" href="#/">Lightcone</a>
+    <nav aria-label="Find things">
+      <a class="button" href="#/atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5V4L15 6.5 9 4Zm0 0v13m6-10.5v13"/></svg>Atlas</a>
+      <button class="button" id="surprise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h3.2c2 0 3.2 1.2 4.3 5s2.3 5 4.3 5h5m0 0-2.6-2.6m2.6 2.6-2.6 2.6M3.5 17h3.2c1.3 0 2.2-.5 3-1.6m2.5-6.7c.8-1.2 1.8-1.7 3.1-1.7h5m0 0-2.6-2.6m2.6 2.6-2.6 2.6"/></svg>Surprise me</button>
+    </nav>
   </header>
 
-  <nav class="tr" aria-label="Layers">
-    <button class="chip" data-group="stars"  aria-pressed="true"><i style="--c:#F2EFE7"></i>Stars</button>
-    <button class="chip" data-group="nearby" aria-pressed="true"><i style="--c:#CFC9BC"></i>Nearby</button>
-    <button class="chip" data-group="web"    aria-pressed="true"><i style="--c:#E5C078"></i>Cosmic web</button>
-    <button class="chip" data-group="qso"    aria-pressed="true"><i style="--c:#A78BDB"></i>Quasars</button>
-    <span class="gap"></span>
-    <button class="chip" id="chipPhoto" aria-pressed="true">photo</button>
-    <button class="chip" id="chipTour">tour</button>
-  </nav>
+  <main id="stage">
+    <canvas id="view" tabindex="0" aria-label="View of space. Arrow keys look around, plus and minus move nearer and farther."></canvas>
+    <div id="ring"></div>
+    <div id="pins"></div>
+    <p id="tip" hidden></p>
+    <p id="busy" role="status" hidden>Fetching a sharper picture</p>
+    <section id="sign" aria-label="Where you are">
+      <button id="fold" aria-expanded="true" aria-controls="words" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg><span>Hide the sign</span></button>
+      <div id="words" aria-live="polite">
+        <h1>From your backyard to the beginning of time.</h1>
+        <p><span class="mouse">Scroll</span><span class="touch">Pinch</span> to fly outward. Every star and galaxy you pass is real, measured by a telescope.</p>
+        <p class="actions"><button class="go" id="take-off">Take off</button><a class="quiet" href="#/atlas">Open the atlas</a></p>
+        <noscript><p>The flight needs JavaScript. Please turn it on and reload the page.</p></noscript>
+      </div>
+    </section>
+  </main>
 
-  <div class="bc">
-    <div class="seg" role="group" aria-label="Mode">
-      <button id="mPhoto" class="on" aria-pressed="true">Photo · 2D</button>
-      <button id="mDepth" aria-pressed="false">Depth · 3D</button>
+  <div id="trail" role="slider" tabindex="0" aria-label="How far out you are" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="At home"></div>
+
+  <dialog id="atlas" aria-label="Atlas">
+    <div class="finder">
+      <h2>Atlas</h2>
+      <label><span>Search</span><input type="search" id="find" placeholder="Orion, M31, Sirius, Leo…" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
+      <a class="button" id="shut" href="#/">Back to the view</a>
+      <div class="filters" role="group" aria-label="Show only"></div>
     </div>
-    <button class="chip" id="btnHome">Home</button>
-    <button class="chip hidden" id="btnFree">release camera</button>
-  </div>
-
-  <div class="epoch" id="epoch">
-    <button class="chip" id="chipEpoch" aria-pressed="false" aria-expanded="false" title="Isolate measurements from one band of cosmic history">time lens</button>
-    <div class="epochControl" id="epochControl" hidden>
-      <span class="epochNow">now</span>
-      <input id="epochRange" type="range" min="0" max="12800" step="25" value="5000" aria-label="Lookback time in millions of years">
-      <span class="epochOld">12.8 Gyr</span>
-      <output id="epochOut" for="epochRange" aria-live="polite">5.00 Gyr ago · ±0.45</output>
-      <button class="epochClose" id="epochClose" aria-label="Show all cosmic time">×</button>
-    </div>
-  </div>
-
-  <div class="bl" id="readout"></div>
-  <div class="br"><span id="rPoints">0</span> points<span class="sep">·</span><span id="rFps">--</span> fps</div>
-
-  <div class="src" id="imgSrc"></div>
-  <div class="hint" id="hint">drag to look around · scroll to zoom · press <b>Depth · 3D</b> to unfold the sky</div>
-  <div class="credit">Real data: DESI × Legacy Surveys × Gaia × Cosmicflows · credits in README</div>
-
-  <div class="tour" id="tourCard" hidden>
-    <div class="tHead"><span id="tStep"></span><button class="x" id="tExit" aria-label="Exit tour">×</button></div>
-    <h2 id="tTitle"></h2>
-    <p id="tText"></p>
-    <div class="tNav"><button class="chip" id="tPrev">← back</button><button class="chip gold" id="tNext">next →</button></div>
-  </div>
-
-  <div class="tip" id="tip" hidden></div>
-
-  <div class="selectionMark" id="selectionMark" hidden aria-hidden="true">
-    <span></span><b id="selectionLabel"></b>
-  </div>
-
-  <aside id="panel" aria-hidden="true" aria-label="Object details" tabindex="-1"></aside>
-
-  <div class="boot" id="boot" role="status" aria-live="polite"><span>reading the sky…</span></div>
-</div>
-
-<script type="module" src="src/main.js?v=3"></script>
+    <div id="found" hidden></div>
+    <div id="bands"></div>
+    <footer id="about">
+      <h2>What you are looking at</h2>
+      <div class="columns">
+        <p>Everything here is a measurement. The stars are from Gaia, the European satellite that has mapped nearly two billion of them. Most of the galaxies are from DESI in Arizona, which measured the distance to each one by splitting its light into a rainbow. The newest are from Euclid, whose first large map came out on November 12, 2026, and the farthest are from the Webb telescope.</p>
+        <p>You see a fair sample, not everything: about 1.1 million stars, 2.8 million nearer galaxies and 2 million far ones, so that it runs on a phone. The photographs are the real thing. Where a sharper survey picture exists, it streams in as you zoom.</p>
+      </div>
+      <h2>What we changed so you can see it</h2>
+      <ul>
+        <li>Color shows distance, from blue nearby to red far away. Stars and photographs keep their own colors.</li>
+        <li>Galaxies in crowded places are drawn brighter, so the threads of the cosmic web stand out.</li>
+        <li>Galaxy photos are drawn larger than life until you get close, up to 24 times, and always turn to face you. Nobody has seen their other sides.</li>
+        <li>Inside galaxy clusters, fast orbits smear the measured distances into long streaks pointing at Earth. We squeezed each cluster back into a ball.</li>
+        <li>Far away means long ago. We place each galaxy where it is now, and show it as it was when its light left.</li>
+      </ul>
+      <h2>Where it comes from</h2>
+      <ul class="credits">
+        <li>Night sky and stars: <a href="https://www.cosmos.esa.int/web/gaia">ESA/Gaia/DPAC</a>, Gaia DR4 (sky picture by S. Moreira and A. Moitinho, CC BY-SA 3.0 IGO); bright stars from <a href="https://github.com/astronexus/ATHYG-Database">AT-HYG</a> (CC BY-SA 4.0); constellation figures from <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> (BSD).</li>
+        <li>Nearby galaxies: <a href="https://hecate.ia.forth.gr">HECATE</a>, the <a href="https://www.legacysurvey.org/sga/">Siena Galaxy Atlas</a> and <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a> (names, CC BY-SA 4.0).</li>
+        <li>The cosmic web: <a href="https://data.desi.lbl.gov/doc/releases/dr1/">DESI DR1</a> (CC BY 4.0). This research used data obtained with the Dark Energy Spectroscopic Instrument, managed by Lawrence Berkeley National Laboratory. Spectra are served by <a href="https://astrosparcl.datalab.noirlab.edu">SPARCL at NOIRLab</a>.</li>
+        <li>Deep time: <a href="https://www.cosmos.esa.int/web/euclid/dr1-data-credits">ESA Euclid/Euclid Consortium/NASA/DR1-2026</a> (CC BY-NC 3.0 IGO), <a href="https://quasars.org/milliquas.htm">Milliquas</a>, and the <a href="https://dawn-cph.github.io/dja/">DAWN JWST Archive</a>.</li>
+        <li>First light: <a href="https://www.cosmos.esa.int/web/planck">ESA/Planck Collaboration</a>.</li>
+        <li>Survey pictures: <a href="https://www.legacysurvey.org">DESI Legacy Imaging Surveys</a>, Pan-STARRS1, SDSS, the Digitized Sky Survey and 2MASS, kept by <a href="https://aladin.cds.unistra.fr/hips/">CDS Strasbourg</a> and ESA. The sharper ones are cut to size by <a href="https://alasky.cds.unistra.fr/hips-image-services/hips2fits">hips2fits</a>, a service provided by CDS. Every photograph names its makers on its own sign.</li>
+      </ul>
+      <p>Made by <a href="https://murlax.com">Murali</a>. The <a href="https://github.com/muraliavarma/lightcone">code</a> is on GitHub.</p>
+    </footer>
+  </dialog>
 </body>
 </html>

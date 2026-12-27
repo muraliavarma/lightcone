@@ -1,5 +1,6 @@
 app/data/
 .venv/
+.wrangler/
 __pycache__/
 *.pyc
 pipeline/cache/

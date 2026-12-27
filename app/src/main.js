@@ -1,391 +1,487 @@
-// Lightcone — entry point. Wires the three-stage camera (§6.1) to the point
-// field (§6.2), the imagery (§6.3), the parsec-scale star ball (§6.4), picking
-// and the drill-down panel (§6.5), the HUD (§6.6) and the tour (§6.7).
-import * as THREE from '../vendor/three/three.module.js';
-import {
-  STAGE, LAYERS, GROUPS, REDUCED_MOTION, FOV_PHOTO_START,
-  DPR_MAX, LOW_POWER, QUALITY, LENS_HALF_GYR, R_SKY, LOCATE_FOV
-} from './config.js?v=3';
-import { loadManifest, ChunkStream } from './loader.js';
-import { initCosmo, xyzToRaDec, zOfTlb, dcOfZ, tlbOfZ, zOfDc } from './cosmo.js';
-import { PointField } from './points.js';
-import { StarField } from './stars.js';
-import { Sky } from './sky.js?v=3';
-import { CameraRig } from './camera.js';
-import { Picker } from './pick.js';
-import { Panel } from './panel.js?v=3';
-import { Hud } from './hud.js';
-import { Tour } from './tour.js';
-import { readHash, writeHash } from './urlstate.js';
+import { dir, distOfZ, lightYears, LY, rad, trail, untrail, when, yearsOf } from './cosmos.js';
+import { add, Camera, clamp, dot, HOME, len, project } from './camera.js';
+import { start } from './gl.js';
+import { Photos, span } from './photo.js';
+import { Scene } from './scene.js';
+import { STOPS } from './stops.js';
+import { $, Atlas, color, Pins, rainbow, Ruler, Sign } from './ui.js';
 
-const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: false, alpha: false, powerPreference: 'high-performance',
-  stencil: false, depth: true
-});
-renderer.autoClear = false;
-renderer.setClearColor(0x05070B, 1);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $('#view'), stage = $('#stage');
+const phone = () => innerWidth < 760;
 
-let dpr = Math.min(DPR_MAX, devicePixelRatio || 1);
-let W = 1, H = 1;
-
-// -------------------------------------------------- HDR accumulation + rolloff
-//
-// Two million additively-blended points stack far past 1.0 wherever the cone
-// converges, and an 8-bit canvas clips that to a featureless white disc — the
-// densest, most interesting part of the cosmic web is exactly the part that
-// disappears. So the scene accumulates into a half-float buffer and one
-// fullscreen pass rolls the highlights off: identity below the knee, asymptotic
-// to 1 above it, applied to the brightest channel so hue survives.
-const Composite = (() => {
-  // The lite catalog is already sparse enough to avoid highlight clipping; skip
-  // an extra half-float framebuffer on memory-constrained phones.
-  if (LOW_POWER) return null;
-  const ext = renderer.extensions;
-  const floatRT = ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float');
-  // no float target (or no WebGL2): render straight to the canvas and accept
-  // that the densest knots clip — everything else still works
-  if (!renderer.capabilities.isWebGL2 || !floatRT) return null;
-  const rt = new THREE.WebGLRenderTarget(1, 1, {
-    type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false,
-    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter
-  });
-  rt.texture.colorSpace = THREE.NoColorSpace;
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTex: { value: rt.texture }, uKnee: { value: 0.62 } },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `
-      precision highp float;
-      uniform sampler2D uTex;
-      uniform float uKnee;
-      varying vec2 vUv;
-      void main() {
-        vec3 c = max(texture2D(uTex, vUv).rgb, 0.0);
-        float m = max(c.r, max(c.g, c.b));
-        if (m > uKnee) {
-          float k = uKnee + (1.0 - uKnee) * (1.0 - exp(-(m - uKnee) / (1.0 - uKnee)));
-          c *= k / m;
-        }
-        gl_FragColor = vec4(c, 1.0);
-      }`,
-    depthTest: false, depthWrite: false
-  });
-  const scene = new THREE.Scene();
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  return {
-    rt, scene, cam,
-    resize(w, h) { rt.setSize(Math.max(1, w), Math.max(1, h)); },
-    begin() { renderer.setRenderTarget(rt); renderer.clear(true, true, false); },
-    end() { renderer.setRenderTarget(null); renderer.render(scene, cam); }
-  };
-})();
-
-const field = new PointField();
-const stars = new StarField();
-const rig = new CameraRig(canvas);
-const picker = new Picker(renderer, field);
-const panel = new Panel(document.getElementById('panel'));
-let sky = null, tour = null, hud = null, stream = null;
-
-const _v = new THREE.Vector3();
-const _markPos = new THREE.Vector3();
-const selectionMark = document.getElementById('selectionMark');
-const selectionLabel = document.getElementById('selectionLabel');
-const pointer = { x: 0, y: 0, on: false, moved: false };
-let selected = null, markX = NaN, markY = NaN;
-let hoverKey = '', lastPick = 0, lastHash = 0;
-
-// ---------------------------------------------------------------- selection
-
-function selectAt(cx, cy) {
-  const hit = picker.pick(rig.camera, cx, cy, W, H);
-  if (!hit) return null;
-  const c = field.chunks[hit.chunk];
-  const i = hit.index;
-  const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2];
-  const rd = xyzToRaDec(x, y, z);
-  return {
-    chunk: hit.chunk, index: i, layer: c.layer, px: x, py: y, pz: z,
-    ra: rd.ra, dec: rd.dec, z: c.sec[i], distance: Math.hypot(x, y, z),
-    // §2a: TARGETID is int64 > 2^53 — it never becomes a Number
-    tidStr: c.tid ? c.tid[i].toString() : null
-  };
+// ---------------------------------------------------------------- where the subject may go without hiding under the sign
+function free() {
+  const s = $('#sign').getBoundingClientRect(), w = innerWidth, h = innerHeight, rail = $('#trail').offsetHeight;
+  if (phone()) return { x: 0, y: 64, w, h: Math.max(140, s.top - 72) };
+  const x = $('#sign').classList.contains('folded') ? 0 : s.right;
+  return { x, y: 20, w: w - x, h: h - rail - 40 };
 }
+const middle = () => { const f = free(); return [(f.x + f.w / 2) / innerWidth * 2 - 1, 1 - (f.y + f.h / 2) / innerHeight * 2]; };
+if (location.hash.length < 3) { // the poster is the same sky, so line it up with what is about to be drawn over it
+  const [x, y] = middle(), size = 2.1 * Math.sqrt(innerWidth * innerHeight);
+  stage.style.backgroundSize = `${size}px`;
+  stage.style.backgroundPosition = `${(1 + x) / 2 * innerWidth - size / 2}px ${(1 - y) / 2 * innerHeight - size / 2}px`;
+} else stage.style.backgroundImage = 'none';
+const [data, sky] = await Promise.all(['places', 'sky'].map((n) => fetch(`data/${n}.json`).then((r) => r.json())));
+const places = data.places, byId = {};
+for (const p of places) { p.dist = p.mpc; p.pos = dir(p.ra, p.dec).map((v) => v * p.mpc); p.kind = 'place'; byId[p.id] = p; }
 
-function setSelected(sel) {
-  selected = sel || null;
-  selectionMark.hidden = true;       // projection reveals it on the next frame
-  markX = markY = NaN;
-  if (!selected) return;
-  selectionLabel.textContent = `selected ${String(LAYERS[selected.layer]?.label || 'object').toLowerCase()}`;
-  selectionMark.classList.remove('ping');
-  // Restart the restrained acquisition pulse when a different point is picked.
-  void selectionMark.offsetWidth;
-  selectionMark.classList.add('ping');
+const gl = start(canvas), cam = new Camera(STOPS, still), ruler = new Ruler(), sign = new Sign(byId), pins = new Pins(places), atlas = new Atlas(places, sky);
+const small = Math.min(innerWidth, innerHeight) < 600, scene = gl && new Scene(gl, small), photos = gl && new Photos(gl, places, small);
+let now = { kind: 'stop', i: 0 }, W, H, dpr, view, cover = 0, glow = 0, spot = [0, 0], wakeUntil = 0, touring = 0, visits = 0, idle = performance.now(), intro = true;
+let leave;
+const left = new Promise((r) => { leave = r; }); // the far galaxies are a big download, so they wait until somebody sets out
+const wake = (ms = 120) => { wakeUntil = Math.max(wakeUntil, performance.now() + ms); };
+
+function aimView() {
+  cam.shiftTo = middle();
+  wake();
 }
+sign.onresize = aimView;
 
-function updateSelectionMark() {
-  if (!selected) return;
-  let { px: x, py: y, pz: z } = selected;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
-    const r = selected.distance || dcOfZ(selected.z);
-    const ra = selected.ra * Math.PI / 180, dec = selected.dec * Math.PI / 180;
-    const cd = Math.cos(dec);
-    x = r * cd * Math.cos(ra); y = r * cd * Math.sin(ra); z = r * Math.sin(dec);
-  }
-  const d = Math.hypot(x, y, z);
-  if (!(d > 0)) { selectionMark.hidden = true; return; }
-  // Match the point shader exactly: sky-sphere position in 2D, measured xyz in 3D.
-  const scale = (1 - rig.st.u) * R_SKY / d + rig.st.u;
-  _markPos.set(x * scale, y * scale, z * scale).project(rig.camera);
-  const visible = _markPos.z >= -1 && _markPos.z <= 1 &&
-    Math.abs(_markPos.x) <= 1.03 && Math.abs(_markPos.y) <= 1.03;
-  const hide = !visible;
-  if (selectionMark.hidden !== hide) selectionMark.hidden = hide;
-  if (!visible) return;
-  const sx = (_markPos.x * 0.5 + 0.5) * W;
-  const sy = (0.5 - _markPos.y * 0.5) * H;
-  if (!Number.isFinite(markX) || Math.abs(sx - markX) > 0.05) {
-    markX = sx; selectionMark.style.left = `${sx}px`;
-  }
-  if (!Number.isFinite(markY) || Math.abs(sy - markY) > 0.05) {
-    markY = sy; selectionMark.style.top = `${sy}px`;
-  }
-}
-
-function openSelection(sel) {
-  if (!sel) { panel.close(); return; }
-  setSelected(sel);
-  panel.open(sel);
-  document.getElementById('hud').classList.add('panelopen');
-}
-
-function setLens(on, lookback, updateHud = true) {
-  const t = Math.max(0, Math.min(12.8, Number(lookback) || 0));
-  const loT = Math.max(0, t - LENS_HALF_GYR);
-  const hiT = Math.min(12.866, t + LENS_HALF_GYR);
-  const lo = dcOfZ(zOfTlb(loT));
-  const hi = dcOfZ(zOfTlb(hiT));
-  field.setLens(on, lo, hi);
-  stars.setLens(on);
-  if (updateHud && hud) hud.setLensState(on, t);
-  queueHash();
-}
-
-// ------------------------------------------------------------------ permalink
-
-const currentHash = () => location.hash;
-let lastWritten = '';
-
-function applyHash(h) {
-  if (!h) return;
-  Object.assign(rig.st, {
-    ra: h.ra, dec: h.dec, fov: h.fov, u: h.u, dist: h.dist,
-    oyaw: h.oyaw, opitch: h.opitch, fx: h.fx, fy: h.fy, fz: h.fz
-  });
-  rig.stage = h.stage;
-  rig.released = h.stage === STAGE.FREE;
-  rig.fovPhoto = h.u < 0.5 ? h.fov : FOV_PHOTO_START;
-  rig.tw = null;
-  rig.dirty = true;
-  sky.setEnabled(h.photo);
-  hud.setPhotoChip(h.photo);
-  hud.setGroups(h.off);
-  for (const g of GROUPS) {
-    const on = !h.off.includes(g.id);
-    if (g.id === 'stars') stars.setEnabled(on); else field.setGroupVisible(g.id, on);
-  }
-  setLens(h.lens, h.lookback, true);
-  hud.setMode(rig.stage, rig.st.u);
-}
-
-// -------------------------------------------------------------------- boot
-
-async function boot() {
-  const manifest = await loadManifest();
-  initCosmo(manifest);
-  sky = new Sky(field.scene, manifest.__root, renderer.capabilities.maxTextureSize);
-
-  hud = new Hud({
-    onGroup: (g, on) => {
-      if (g === 'stars') stars.setEnabled(on); else field.setGroupVisible(g, on);
-      queueHash();
-    },
-    onPhoto: (on) => { sky.setEnabled(on); queueHash(); },
-    onMode: (m) => { m ? rig.unfold() : rig.home(); if (tour) tour.stop(); },
-    onHome: () => { panel.close(); setSelected(null); rig.home(); if (tour) tour.stop(); },
-    onFree: () => rig.release(),
-    onLens: (on, lookback) => setLens(on, lookback, false),
-    onTour: () => tour && tour.toggle()
-  });
-  sky.onSource = (s) => hud.setSource(s);
-  panel.onClose = () => {
-    hoverKey = '';
-    setSelected(null);
-    document.getElementById('hud').classList.remove('panelopen');
-  };
-  panel.onLocate = (sel) => {
-    panel.close();
-    setSelected(sel);
-    sky.setEnabled(true);
-    hud.setPhotoChip(true);
-    const t = tlbOfZ(zOfDc(sel.distance));
-    setLens(true, t, true);
-    rig.showSky(sel.ra, sel.dec, LOCATE_FOV);
-    hud.dismissHint();
-  };
-
-  tour = new Tour(rig, {
-    card: document.getElementById('tourCard'),
-    step: document.getElementById('tStep'),
-    title: document.getElementById('tTitle'),
-    text: document.getElementById('tText'),
-    next: document.getElementById('tNext'),
-    prev: document.getElementById('tPrev'),
-    exit: document.getElementById('tExit')
-  }, () => hud.setMode(rig.stage, rig.st.u));
-  // a stale object panel over a moving tour reads as a bug — every stop clears it
-  tour.onGo = () => { panel.close(); setLens(false, hud.lookback, true); };
-  tour.load(manifest.__root);
-
-  // permalink restore (§6.6)
-  applyHash(readHash());
-  // a hash pasted into the address bar of a running page must land too;
-  // our own writes go through replaceState, which never fires this
-  addEventListener('hashchange', () => { if (currentHash() !== lastWritten) applyHash(readHash()); });
-
-  let first = true;
-  stream = new ChunkStream(manifest, (job) => {
-    if (job.isStars) stars.add(job);
-    else {
-      const c = field.add(job);
-      if (c && hud.off.has(c.group)) { c.mesh.visible = false; if (c.pick) c.pick.visible = false; }
-    }
-    hud.setPoints(field.pointsLoaded + stars.count);
-    if (first) { first = false; hud.bootDone(); }
-  }, (s) => {
-    console.info(`[lightcone] ${s.loadedPoints.toLocaleString()} points in ${s.loaded}/${s.total} chunks`);
-  });
-  stream.start();
-  setTimeout(() => hud.bootDone(), 6000);
-
-  if (new URLSearchParams(location.search).has('debug')) {
-    window.__lc = { renderer, field, stars, sky, rig, picker, panel, hud, tour, manifest, quality: QUALITY, setLens };
-  }
-  rig.onChange = () => { hud.setMode(rig.stage, rig.st.u); queueHash(); };
-  hud.setMode(rig.stage, rig.st.u);
-  bindInput();
-  resize();
-  requestAnimationFrame(loop);
-}
-
-// ------------------------------------------------------------------- input
-
-function bindInput() {
-  rig.onClick = (e) => {
-    const sel = selectAt(e.clientX, e.clientY);
-    openSelection(sel);
-    hud.dismissHint();
-  };
-  rig.onDoubleClick = (e) => {
-    const sel = selectAt(e.clientX, e.clientY);
-    if (!sel) return;
-    field.truePos(sel.chunk, sel.index, _v);
-    rig.focusOn(_v);
-    hud.setMode(rig.stage, rig.st.u);
-  };
-  canvas.addEventListener('pointermove', (e) => {
-    pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; pointer.moved = true;
-  });
-  canvas.addEventListener('pointerleave', () => {
-    pointer.on = false; hud.tip(0, 0, ''); canvas.classList.remove('over');
-  });
-  canvas.addEventListener('pointerdown', () => canvas.classList.add('grabbing'));
-  addEventListener('pointerup', () => canvas.classList.remove('grabbing'));
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && panel.isOpen) { panel.close(); return; }
-    if (e.target !== document.body && e.target !== canvas) return;
-    if (e.key === 'h' || e.key === 'H') rig.home();
-    else if (e.key === 'd' || e.key === 'D') rig.unfold();
-  });
-  addEventListener('resize', resize);
-}
+// Sharpness and share of dots, stepping down on machines that can't keep up.
+const LEVELS = [[2, 1], [1.5, 0.8], [1.2, 0.5], [1, 0.3], [0.8, 0.15]];
+let level = 0, slow = 0, settled = Infinity, busyAt = 0;
 
 function resize() {
-  W = Math.max(1, innerWidth);
-  H = Math.max(1, innerHeight);
-  dpr = Math.min(DPR_MAX, devicePixelRatio || 1);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(W, H, false);
-  if (Composite) Composite.resize(Math.round(W * dpr), Math.round(H * dpr));
-  rig.resize(W, H);
+  dpr = Math.min(devicePixelRatio || 1, LEVELS[level][0], Math.sqrt(4.4e6 / (innerWidth * innerHeight)));
+  if (scene) scene.share = LEVELS[level][1];
+  W = canvas.width = Math.round(innerWidth * dpr);
+  H = canvas.height = Math.round(innerHeight * dpr);
+  scene?.resize(W, H);
+  view = cam.view(W, H, dpr);
+  aimView();
 }
 
-let hashPending = false;
-function queueHash() { hashPending = true; }
+// ---------------------------------------------------------------- going places
+const TITLE = document.title, entitle = (name) => { document.title = name === STOPS[0].name ? TITLE : `${name} · Lightcone`; };
+const stopAt = (out) => { const t = trail(out); let best = 0; STOPS.forEach((s, i) => { if (Math.abs(trail(s.d) - t) < Math.abs(trail(STOPS[best].d) - t)) best = i; }); return best; };
 
-// -------------------------------------------------------------- render loop
+/** The view that shows a photographed thing whole. */
+function frame(p) {
+  const f = free(), [hx, hy] = photos.half(p), fill = phone() ? 1.02 : 0.94;
+  cam.view(W, H, dpr);
+  return { F: p.pos, d: cam.focal * Math.max(2 * hx * p.dist / (f.w * fill), 2 * hy * p.dist / (f.h * fill)), yaw: p.ra, pitch: p.dec };
+}
 
-function loop(now) {
-  requestAnimationFrame(loop);
+function settle(p) { // limits while a photo is open
+  const [hx, hy] = photos.half(p), S = photos.surveys[p.survey], finest = S ? 58.6 * rad / 2 ** S.order / 512 : 2 * Math.max(hx, hy) / 2400;
+  cam.min = Math.min(cam.focal * finest * p.dist / 3, cam.d);
+  cam.limit = { at: p.pos, x: hx * p.dist, y: hy * p.dist };
+}
 
-  // Hover picking runs first: readRenderTargetPixels syncs with the GPU, and at
-  // the top of a frame last frame's work has already drained, so the stall is
-  // ~0.9 ms instead of a full pipeline flush. One 15×15 id pass, throttled.
-  if (pointer.on && pointer.moved && !rig.tw && now - lastPick > 90) {
-    lastPick = now; pointer.moved = false;
-    const sel = selectAt(pointer.x, pointer.y);
-    const key = sel ? `${sel.chunk}:${sel.index}` : '';
-    if (key !== hoverKey) {
-      hoverKey = key;
-      canvas.classList.toggle('over', !!sel);
-      hud.tip(pointer.x, pointer.y, sel
-        ? `${LAYERS[sel.layer].label}   z ${sel.z.toFixed(4)}${sel.tidStr ? `   ${sel.tidStr}` : ''}`
-        : '');
-    } else if (sel) {
-      hud.tip(pointer.x, pointer.y, hud.tipEl.textContent);
+async function visit(t, { speed = 1, jump = false } = {}) {
+  const me = ++visits, was = now;
+  now = t;
+  cam.min = HOME;
+  cam.limit = null;
+  cam.drift = 0;
+  cam.hold = t.kind === 'sky';
+  aimed = null;
+  $('#tip').hidden = true;
+  let to;
+  if (t.kind === 'stop') {
+    const s = STOPS[t.i];
+    if (!intro || t.i) sign.stop(t.i);
+    to = { F: s.F, d: s.d, yaw: s.yaw, pitch: s.pitch };
+    if (!t.i && was.pos) to = { F: s.F, d: s.d }; // coming home, keep facing where you came from
+  } else if (t.kind === 'sky') to = { F: [0, 0, 0], d: HOME, yaw: t.ra, pitch: t.dec };
+  else if (t.view) to = { F: t.pos.map((v) => v * (t.pull ?? 1)), d: t.view, yaw: t.face?.[0] ?? t.ra, pitch: t.face?.[1] ?? t.dec };
+  if (t.kind !== 'stop') { intro = false; t.write(); }
+  entitle(t.name || STOPS[t.i].name);
+  if (!gl) { stage.style.background = t.id && t.wide ? `#000 url(data/p/${t.id}.webp) center / contain no-repeat` : ''; ruler.update(t.dist || STOPS[t.i]?.d || HOME); return; }
+  aimView();
+  if (t.wide) to = frame(t);
+  if (still || jump) { canvas.classList.remove('blink'); void canvas.offsetWidth; canvas.classList.add('blink'); }
+  if (jump) cam.jump(to);
+  const there = jump || await cam.fly(to, speed);
+  if (me !== visits) return;
+  if (t.wide) settle(t);
+  if (there && t.kind === 'stop') cam.drift = 0.0011;
+  idle = performance.now();
+  wake(500);
+  return there;
+}
+
+/** The visitor has wandered off by themselves: put up the sign for wherever that is. */
+function wander(i = stopAt(cam.out)) {
+  if (now.kind === 'stop' && now.i === i) return;
+  now = { kind: 'stop', i };
+  cam.min = HOME;
+  cam.limit = null;
+  cam.hold = intro = false;
+  visits++;
+  sign.stop(i);
+  entitle(STOPS[i].name);
+  if (location.hash.length > 2) history.replaceState(null, '', '#/');
+}
+
+for (const p of places) p.write = () => { const i = places.indexOf(p); sign.place(p, places[i - 1], places[i + 1]); };
+
+// ---------------------------------------------------------------- galaxies without a page of their own
+const KIND = { 0: 'galaxy', 1: 'giant old galaxy', 2: 'galaxy busy making stars', 3: 'quasar', 4: 'galaxy from Euclid’s new map', 5: 'quasar', 6: 'baby galaxy, found by Webb' };
+const constellation = (ra, dec) => sky.constellations[sky.grid.charCodeAt(180 * Math.min(89, Math.floor(dec / 2 + 45)) + Math.floor(ra / 2) % 180) - 35]; // see pipeline/stars.py
+function galaxy({ ra, dec, z, dist = distOfZ(z), kind = 0, id, name, wide, radius }) {
+  const known = places.find((p) => p.wide && p.dist > 0.02 && Math.abs(p.dec - dec) < 0.04 && Math.abs(p.ra - ra) * Math.cos(dec * rad) < 0.04 && Math.abs(p.dist / dist - 1) < 0.3);
+  if (known) return known;
+  const yr = yearsOf(dist), stretch = z ?? dist / 4450, where = constellation(ra, dec);
+  const p = { kind: 'galaxy', ra, dec, dist, yr, pos: dir(ra, dec).map((v) => v * dist), ar: 1, name: name || `A ${KIND[kind]} in ${where}`,
+    wide: wide || clamp((radius ? radius * 3.1 : 0.09 * (1 + stretch)) / dist / rad, 36 / 3600, 3) };
+  p.sharper = kind === 6 ? ['webb', 'hubble'] : kind === 4 ? ['euclid'] : [];
+  p.faint = kind === 6;
+  if (!name) p.ring = 2.6 / 3600 * rad * dist; // 2.6 arcseconds: this one, not its neighbors
+  p.write = () => {
+    const lines = [], quasar = kind === 3 || kind === 5;
+    if (quasar) lines.push('A quasar is a giant black hole in the middle of a galaxy, swallowing gas so fast that the glow outshines all the stars around it.');
+    lines.push(`${name ? 'It' : 'The one in the middle'} is ${dist > 3500 ? 'now ' : ''}${lightYears(dist)} away. The light you are seeing left ${when(yr)}.`);
+    if (stretch > 0.03) lines.push(`Space has grown since then, and stretched that light to ${(1 + stretch).toFixed(stretch < 1 ? 2 : 1)} times its length on the way here.`);
+    if (!name) lines.push('It has a catalog number and no name. There is a fair chance you are the first person ever to stop and look at it.');
+    sign.plain(p.name, lines, color(dist), (id ? '<canvas class="rainbow" id="rainbow" role="img" aria-label="The spectrum of this galaxy"></canvas><p class="small" id="rainbow-note" hidden>Its light, spread into a rainbow by DESI. The dark gaps and bright lines are the fingerprints of its atoms, and they show how far away it is.</p>' : '') + `<p class="small" id="credit">${credit(p)}</p>`);
+    if (id) rainbow($('#rainbow'), $('#rainbow-note'), id, z).catch(() => $('#rainbow')?.remove());
+  };
+  return p;
+}
+
+const credit = (p) => (p.credit ? `Photo: ${p.credit}` : p.none || '');
+
+/** Find a picture of any spot in the sky: a quick one first, then a sharper survey if there is one. */
+async function findPicture(p) {
+  if (p.photo || !photos) return;
+  let down = false;
+  const look = async (s) => { const url = await photos.find(s, p); down ||= url === undefined; return url; };
+  if (p.photo = await look('legacy')) { p.survey = p.dec > 32 ? 'panstarrs' : 'legacy'; p.credit = 'DESI Legacy Imaging Surveys'; wake(600); }
+  for (const s of p.photo ? p.sharper : [...p.sharper, ...(p.wide > 0.08 ? ['dss', 'panstarrs'] : ['panstarrs', 'dss'])]) {
+    const url = await look(s);
+    if (url) { Object.assign(p, { photo: url, survey: s, credit: photos.surveys[s].credit, dark: photos.image(url).b.black }); wake(600); break; }
+  }
+  if (!p.credit) p.none = down ? 'The picture server is not answering. Try again in a minute.' : 'No survey has a public picture of this spot yet.';
+  else if (p.faint && p.credit.includes('Legacy')) p.credit += '. It was taken from the ground, and the baby galaxy in the middle is too faint to show up. Only Webb can see it.';
+  if (now === p && $('#credit')) $('#credit').textContent = credit(p);
+}
+
+const tidy = (name) => name.replace(/^([A-Za-z]+)0*(\d)/, '$1 $2'); // NGC0891 -> NGC 891
+async function open(hit) {
+  if (hit.name === 'card' || hit.name === 'local') {
+    const L = scene.layers.local.meta, d = len(hit.at), dec = Math.asin(hit.at[2] / d) / rad, ra = (Math.atan2(hit.at[1], hit.at[0]) / rad + 360) % 360;
+    return go(`at/${ra.toFixed(5)},${dec.toFixed(5)},${d.toPrecision(5)}mpc${hit.name === 'card' ? `,${L.names[hit.index]},${(hit.radius).toPrecision(3)}` : ''}`);
+  }
+  const buf = await (await fetch(`data/side/${hit.name}/${Math.floor(hit.index / 4096)}.bin?v=${scene.layers[hit.name].meta.v}`)).arrayBuffer(), n = buf.byteLength / 20, i = hit.index % 4096;
+  const f = (k) => new Float32Array(buf, n * (8 + 4 * k), n)[i], id = new BigInt64Array(buf, 0, n)[i];
+  go(`at/${f(0).toFixed(5)},${f(1).toFixed(5)},${f(2).toFixed(5)},${hit.kind || 0},${id}`);
+}
+
+// ---------------------------------------------------------------- addresses
+const go = (hash) => { location.hash = `#/${hash}`; };
+async function route(first) {
+  touring = 0;
+  const [a, b] = decodeURIComponent(location.hash.slice(2)).split('/'), opt = { jump: first === true && !!a && a !== 'atlas' };
+  if (a === 'atlas') { atlas.cameFrom ||= first !== true; atlas.open(b === 'find'); return; }
+  if (atlas.el.open) atlas.el.close();
+  atlas.cameFrom = false;
+  if (byId[a]) return visit(byId[a], opt);
+  const i = STOPS.findIndex((s) => s.id === a);
+  if (i > 0) return visit({ kind: 'stop', i }, opt);
+  if (a === 'star') {
+    const s = sky.stars.find((x) => x.name === b);
+    if (s) return visit({ kind: 'sky', ...s, pos: dir(s.ra, s.dec).map((v) => v * s.pc / 1e6), ring: s.pc / 1e6 * 0.022, write: () => sign.plain(s.name, [`This star is ${lightYears(s.pc / 1e6)} away. The light reaching you tonight left ${when(s.pc / 1e6 * LY)}.`, 'Back away slowly to leave your own sky behind.'], color(s.pc / 1e6)) });
+  }
+  if (a === 'constellation') {
+    const f = sky.figures.find((x) => x.id === b);
+    if (f) {
+      const [x, y, z] = f.at, ra = Math.atan2(y, x) / rad, dec = Math.asin(z) / rad, corners = [];
+      for (let i = 0; i < f.seg.length; i += 3) { const c = f.seg.slice(i, i + 3); if (Math.abs(len(c) - 100) > 0.02) corners.push(c); } // exactly 100 parsecs means no star there, see pipeline/stars.py
+      const far = corners.map(len).sort((a, b) => a - b), deep = far.at(-1) / 1e6;
+      const stars = sky.stars.filter((s) => corners.some((c) => dot(c, dir(s.ra, s.dec)) / len(c) > 0.999998)).sort((a, b) => a.mag - b.mag)
+        .map((s) => ({ id: `star/${encodeURIComponent(s.name)}`, name: s.name, note: lightYears(s.pc / 1e6), pos: dir(s.ra, s.dec).map((v) => v * s.pc / 1e6), dist: s.pc / 1e6, plain: true }));
+      return visit({ kind: 'sky', figure: f.id, name: f.name, ra, dec, stars, write() {
+        sign.plain(f.name, [`These stars only look like neighbors. The nearest is ${lightYears(far[0] / 1e6)} away, the farthest ${lightYears(deep)}.`, 'From anywhere else the figure falls apart.'], undefined,
+          '<p class="actions"><button class="go" id="side">See it from the side</button></p>');
+        $('#side').onclick = (e) => {
+          const away = cam.d < deep / 20;
+          e.target.textContent = away ? 'See it from home' : 'See it from the side';
+          cam.fly(away ? { F: f.at.map((v) => v * deep / 2), d: deep * (phone() ? 1.1 : 0.75), yaw: ra + 90, pitch: 12 } : { F: [0, 0, 0], d: HOME, yaw: ra, pitch: dec }).then(() => wake(500));
+        };
+      } });
     }
   }
+  if (a === 'named') {
+    const n = (await (await fetch('data/names.json')).json())[+b];
+    if (n) {
+      const g = galaxy({ name: n[0], ra: n[2], dec: n[3], dist: n[4], wide: n[5] / 60 * 1.7 });
+      if (g.sharper) findPicture(g);
+      return visit(g, opt);
+    }
+  }
+  if (a === 'at' && b) {
+    const [ra, dec, z = '', k, id] = b.split(','), near = z.endsWith('mpc');
+    if (+ra >= 0 && +ra < 360 && Math.abs(dec) <= 90 && parseFloat(z) > 0) {
+      const g = near ? galaxy({ ra: +ra, dec: +dec, dist: parseFloat(z), name: /^[A-Z]+\d[\w+-]{0,12}$/.test(k) && tidy(k), radius: +id }) // only a catalog number, or a link could put any words on the sign
+        : galaxy({ ra: +ra, dec: +dec, z: +z, kind: +k, id: +k < 4 && /^\d+$/.test(id) ? id : null });
+      if (g.sharper) findPicture(g);
+      return visit(g, opt);
+    }
+  }
+  return visit({ kind: 'stop', i: 0 }, { jump: first === true });
+}
+addEventListener('hashchange', route);
+document.addEventListener('click', (e) => { // following a link to where the address already points should still go there
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (!a) return;
+  if (a.id === 'shut' && atlas.cameFrom) { e.preventDefault(); history.back(); return; }
+  if (a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); route(); }
+});
 
-  rig.update(now);
-  updateSelectionMark();
+// ---------------------------------------------------------------- the guided flight, and luck
+async function takeOff() {
+  const me = touring = performance.now();
+  intro = false;
+  for (let i = 1; i < STOPS.length; i++) {
+    if (!await visit({ kind: 'stop', i }, { speed: 0.75 }) || touring !== me) return;
+    history.replaceState(null, '', `#/${STOPS[i].id}`);
+    await new Promise((r) => setTimeout(r, 9000)); // time to read the sign, and the same as in style.css
+    if (touring !== me) return;
+  }
+  touring = 0;
+}
+$('#take-off').onclick = takeOff;
+const seen = new Set();
+$('#surprise').onclick = () => {
+  const layer = scene && scene.layers[Math.random() < 0.6 ? 'near' : 'deep'];
+  if (layer?.chunks.length && Math.random() < 0.22) {
+    const c = layer.chunks[0];
+    return open({ name: layer.meta.name, index: c.first + Math.floor(Math.random() * c.n), kind: 0 });
+  }
+  if (seen.size > places.length - 5) seen.clear();
+  let p;
+  do p = places[Math.floor(Math.random() * places.length)]; while (seen.has(p.id) || p === now);
+  seen.add(p.id);
+  go(p.id);
+};
 
-  const u = rig.st.u;
-  const atten = rig.atten(H);
-  field.mix = u;
-  // Exposure + density gain track the camera's stand-off, so whatever you flew
-  // to is legible at every scale from 40 Mpc to 8 Gpc. Ring markers come up only
-  // where a real photograph is behind the dots (§6.3).
-  const ring = sky.detailOn ? Math.max(0, 1 - u / 0.25) : 0;
-  if (pointer.on) field.shared.uCursor.value.set((pointer.x / W) * 2 - 1, 1 - (pointer.y / H) * 2);
-  else field.shared.uCursor.value.set(0, 0);
-  field.frame(atten, dpr, rig.st.dist || 420, ring, rig.focus);
-  sky.setMix(u);
-  sky.update(rig.st.ra, rig.st.dec, rig.st.fov, u, W / H);
+// ---------------------------------------------------------------- hands on
+let aimed = null, wheelAt = 0, pace = 1;
+const taken = () => { touring = 0; intro = false; cam.drift = 0; idle = performance.now(); if (cam.flight) { cam.stop(); if (now.wide) settle(now); } };
+const photoSize = () => (now.wide && photos ? span(now) / Math.max(1e-30, dot(add(now.pos, view.eye, -1), view.f)) * view.focal / dpr : 0);
+const mode = () => (now.wide && photoSize() > Math.min(innerWidth, innerHeight) * 0.6 ? 'pan' : cam.out < 3e-5 ? 'look' : 'orbit');
 
-  if (Composite) Composite.begin(); else renderer.clear(true, true, false);
-  renderer.render(field.scene, rig.camera);
-  if (stars.sync(rig.camera, atten, dpr)) renderer.render(stars.scene, stars.camera);
-  if (Composite) Composite.end();
+/** Decide what a zoom towards (x, y) is heading for. */
+function aim(x, y) {
+  aimed = null;
+  cam.towards = null;
+  if (now.wide && photoSize() > 220) {
+    const z = dot(add(now.pos, view.eye, -1), view.f), ox = (x * dpr - W / 2 * (1 + view.proj[2])) / view.focal * z, oy = (H / 2 * (1 - view.proj[3]) - y * dpr) / view.focal * z;
+    cam.anchor(now.pos);
+    cam.towards = add(add(add(view.eye, view.f, z), view.r, ox), view.u, oy);
+    return;
+  }
+  const pin = pins.near(x, y, view, 90);
+  if (pin) aimed = pin;
+  else {
+    const hit = cam.out > 0.2 && scene.pick(view, x * dpr, y * dpr);
+    if (hit?.at) aimed = { hit, pos: hit.at, dist: len(hit.at) };
+  }
+  if (aimed && cam.d > HOME * 1.01) { cam.anchor(aimed.pos); cam.towards = aimed.pos; }
+}
+function wheel(e) {
+  const words = $('#words');
+  if (e.target.closest('#sign') && words.scrollHeight > words.clientHeight + 2) return; // a long sign scrolls itself
+  e.preventDefault();
+  taken();
+  const since = performance.now() - wheelAt, px = clamp(e.deltaY * (e.deltaMode ? 18 : 1), -240, 240);
+  pace = since > 400 ? 1 : Math.min(2, pace + Math.abs(px) / 1800); // keep scrolling and you pick up speed
+  const k = px * (e.ctrlKey ? 0.011 : now.wide ? 0.0026 : 0.0036 * pace);
+  if (k < 0 && since > 260) aim(e.clientX, e.clientY);
+  if (k > 0) { aimed = null; cam.towards = null; }
+  wheelAt = performance.now();
+  cam.push = clamp(cam.push + k, -1.2, 1.2);
+}
+addEventListener('wheel', (e) => { if (!atlas.el.open) wheel(e); }, { passive: false });
 
-  hud.setReadout(rig);
-  hud.tick(now);
+const fingers = new Map();
+let grip = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#sign') || (e.pointerType === 'mouse' && e.button)) return;
+  taken();
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  cam.mode = mode();
+  grip = { x: e.clientX, y: e.clientY, t: performance.now(), moved: fingers.size > 1, pin: e.target.closest('.pin') };
+});
+addEventListener('pointermove', (e) => {
+  const was = fingers.get(e.pointerId);
+  if (!was) { if (e.pointerType === 'mouse' && e.target === canvas) hover(e.clientX, e.clientY); else $('#tip').hidden = true; return; }
+  const to = [e.clientX, e.clientY], dx = to[0] - was[0], dy = to[1] - was[1];
+  if (!grip.moved && Math.hypot(to[0] - grip.x, to[1] - grip.y) < 7) return;
+  if (!grip.moved) { grip.moved = true; canvas.setPointerCapture?.(e.pointerId); $('#tip').hidden = true; }
+  if (fingers.size === 2) {
+    const other = [...fingers].find(([id]) => id !== e.pointerId)[1], a = Math.hypot(was[0] - other[0], was[1] - other[1]), b = Math.hypot(to[0] - other[0], to[1] - other[1]);
+    if (!grip.zooms) { grip.zooms = []; aim((to[0] + other[0]) / 2, (to[1] + other[1]) / 2); }
+    if (a > 10 && b > 10) { cam.zoom(clamp(a / b, 0.7, 1.4), b > a ? cam.towards : null); grip.zooms.push([performance.now(), Math.log(a / b)]); }
+    cam.drag(dx / 2, dy / 2, cam.mode, cam.limit);
+  } else {
+    cam.drag(dx, dy, cam.mode, cam.limit);
+    const t = performance.now(), dt = Math.max(8, t - (grip.last || t - 16));
+    grip.v = [dx / dt, dy / dt];
+    grip.last = t;
+  }
+  fingers.set(e.pointerId, to);
+  idle = performance.now();
+  wake();
+});
+const lift = (e) => {
+  if (!fingers.delete(e.pointerId)) return;
+  if (fingers.size) {
+    grip.moved = true;
+    const z = (grip.zooms || []).filter(([t]) => performance.now() - t < 90).reduce((s, [, k]) => s + k, 0); // a brisk pinch coasts on
+    if (z > 0) cam.towards = null;
+    if (!still) cam.push = clamp(z * 3.3, -1.5, 1.5);
+    return wake();
+  }
+  if (!grip.moved && e.type === 'pointerup' && !grip.pin && performance.now() - grip.t < 600) tap(e.clientX, e.clientY);
+  else if (grip.v && performance.now() - grip.last < 60 && !still) cam.spin = grip.v;
+  if (grip.moved && grip.pin) addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true });
+  wake();
+};
+addEventListener('pointerup', lift);
+addEventListener('pointercancel', lift);
 
-  if (hashPending && now - lastHash > 260) {
-    hashPending = false; lastHash = now;
-    writeHash(rig, hud.photo, hud.offGroups, hud.lens, hud.lookback);
-    lastWritten = location.hash;
+function tap(x, y) {
+  if (!scene || cover > 0.6) return;
+  const big = photos.live.findLast((l) => l.p !== now && l.p.id && l.px / dpr > 26 && Math.hypot(l.x / dpr - x, l.y / dpr - y) < l.px / dpr / 2);
+  if (big) return go(big.p.id);
+  const hit = cam.out > 0.2 && scene.pick(view, x * dpr, y * dpr);
+  if (hit) return open(hit);
+  const s = skyAt(x, y);
+  if (s) go(s.to);
+}
+/** The named star or constellation under the pointer, while the sky still looks like it does from home. */
+function skyAt(x, y) {
+  if (cam.out > 3e-5) return null;
+  const spot = (v) => { const q = project(view, v); return q && [q[0] / dpr - x, q[1] / dpr - y]; };
+  let best = null, reach = 18;
+  for (const s of sky.stars) {
+    const q = spot(dir(s.ra, s.dec).map((v) => v * s.pc / 1e6)), r = q && Math.hypot(...q);
+    if (q && r < reach) { reach = r; best = { name: s.name, to: `star/${encodeURIComponent(s.name)}` }; }
+  }
+  if (best) return best;
+  reach = 12;
+  for (const f of sky.figures) for (let i = 0; i < f.seg.length; i += 6) {
+    const a = spot(f.seg.slice(i, i + 3).map((v) => v / 1e6)), b = spot(f.seg.slice(i + 3, i + 6).map((v) => v / 1e6));
+    if (!a || !b) continue;
+    const w = [b[0] - a[0], b[1] - a[1]], k = clamp(-(a[0] * w[0] + a[1] * w[1]) / (w[0] ** 2 + w[1] ** 2 || 1), 0, 1), r = Math.hypot(a[0] + w[0] * k, a[1] + w[1] * k);
+    if (r < reach) { reach = r; best = { name: f.name, to: `constellation/${f.id}` }; }
+  }
+  return best;
+}
+let hoverAt = 0;
+function hover(x, y) {
+  const t = performance.now(), tip = $('#tip');
+  if (t - hoverAt < 70 || !scene || cam.flight) return;
+  hoverAt = t;
+  const c = cam.out > 0.2 && cover < 0.4 && scene.card(view, x * dpr, y * dpr), name = c ? tidy(scene.layers.local.meta.names[c.index]) : cover < 0.4 && skyAt(x, y)?.name;
+  canvas.classList.toggle('over', !!name);
+  tip.hidden = !name;
+  if (name) { tip.textContent = name; tip.style.transform = `translate(${Math.min(x + 14, innerWidth - tip.offsetWidth - 8)}px,${y + 16}px)`; }
+}
+
+addEventListener('keydown', (e) => {
+  if (atlas.el.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key, step = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k], onTrail = document.activeElement === ruler.el;
+  if (k === '/') { e.preventDefault(); return go('atlas/find'); }
+  if (k === 'Escape') { if (now.kind !== 'stop') go(STOPS[stopAt(cam.out)].id === 'home' ? '' : STOPS[stopAt(cam.out)].id); return; }
+  if (k === 'Home') return go('');
+  if (k === 'PageDown' || k === 'PageUp') { const i = clamp(stopAt(cam.out) + (k === 'PageDown' ? 1 : -1), 0, STOPS.length - 1); e.preventDefault(); return go(i ? STOPS[i].id : ''); }
+  if (onTrail && step) { e.preventDefault(); taken(); cam.push = clamp(cam.push + (step[0] || -step[1]) * -0.5, -2.5, 2.5); return wake(); }
+  if (k === '+' || k === '=' || k === '-') { taken(); if (k !== '-') aim(innerWidth / 2 * (1 + cam.shift[0]), innerHeight / 2 * (1 - cam.shift[1])); else cam.towards = null; cam.push = clamp(cam.push + (k === '-' ? 0.35 : -0.35), -2.5, 2.5); return wake(); }
+  if (step && document.activeElement?.closest('#sign') == null) { e.preventDefault(); taken(); cam.mode = mode(); cam.spin = [step[0] * 0.5, step[1] * 0.5]; wake(); }
+});
+
+// dragging along the trail
+let sliding = null;
+const slide = (e) => {
+  const d = untrail(clamp(e.clientX / innerWidth, 0, 1)), p = cam.path(d);
+  touring = 0;
+  wander(stopAt(d));
+  cam.fly({ F: p.F, d }, 6);
+};
+ruler.el.addEventListener('pointerdown', (e) => { if (e.button) return; sliding = { x: e.clientX, moved: false }; });
+addEventListener('pointermove', (e) => {
+  if (!sliding || (!sliding.moved && Math.abs(e.clientX - sliding.x) < 5)) return;
+  sliding.moved = true;
+  ruler.el.setPointerCapture?.(e.pointerId);
+  slide(e);
+});
+addEventListener('pointerup', () => { if (sliding?.moved) addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true }); sliding = null; });
+
+/** A ring around things too big or too faint to notice by themselves. */
+function circle() {
+  const q = now.ring && !cam.flight && project(view, now.pos), r = q && now.ring / q[2] * view.focal / dpr, e = $('#ring');
+  e.classList.toggle('on', !!q);
+  if (q) e.style.cssText = `width:${2 * r}px;height:${2 * r}px;transform:translate(${q[0] / dpr - r}px,${q[1] / dpr - r}px)`;
+}
+
+// ---------------------------------------------------------------- every frame
+let last = performance.now();
+function tick(t) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(60, t - last);
+  last = t;
+  sign.el.classList.toggle('touring', !!touring && !cam.flight);
+  if (atlas.el.open || document.hidden) return;
+  if (cam.drift && t - idle > 60000) cam.drift = 0; // stop burning power when nobody is watching
+  const moved = cam.tick(dt);
+  if (cam.out > 2 * HOME) leave();
+  if (!moved && t > wakeUntil) { $('#busy').hidden = true; return; }
+  view = cam.view(W, H, dpr);
+  const lean = (v, to) => (Math.abs(to - v) < 0.004 ? to : v + (to - v) * (1 - Math.exp(-dt / 450)));
+  if (now.only) spot[0] = now.only;
+  if (glow !== +!!now.glow || spot[1] !== +!!now.only) wake();
+  Object.assign(view, { cover, figure: now.figure, glow: glow = lean(glow, +!!now.glow), spot: spot = [spot[0], lean(spot[1], +!!now.only)] }); // some places pick out the first light, or one telescope's galaxies
+  view.skip = now.wide ? now.pos : null;
+  scene.draw(view);
+  cover = photos.draw(view, now);
+  ruler.update(now.wide || now.view ? now.dist : cam.out);
+  circle();
+  const s = $('#sign').getBoundingClientRect(), quiet = !!cam.flight && now.kind !== 'stop', only = now.stars || (now.kind === 'sky' || now.view ? [] : null);
+  pins.update(t, view, cam, { focus: now.kind === 'stop' || now.kind === 'sky' ? null : now, quiet, only, size: (p) => (photos.live.find((l) => l.p === p)?.px || 0) / dpr, most: phone() ? 4 : 8, avoid: [[s.left - 8, s.top - 8, s.right + 8, innerHeight], [0, innerHeight - 100, innerWidth, innerHeight]] });
+  if (!cam.flight) {
+    if (now.kind === 'stop' || (now.wide && photoSize() < 46) || (now.view && (cam.d > now.view * 3 || cam.d < now.view / 6)) || (now.kind === 'sky' && cam.out > (now.figure ? 4e-3 : 6e-4))) wander();
+    if (aimed && cam.push < 0) {
+      const away = len(add(aimed.pos, view.eye, -1));
+      if (cam.d <= HOME * 1.01 ? cam.tele > 1.7 : away < Math.max(12 * (aimed.wide ? span(aimed) : 0), aimed.hit ? 3 : 0)) { const a = aimed; aimed = null; cam.push = 0; if (a.hit) open(a.hit); else go(a.id); }
+    }
+  }
+  if (photos.busy) wake(200); else busyAt = t;
+  $('#busy').hidden = t - busyAt < 700;
+  if (moved && t > settled) {
+    slow = dt > 26 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 24 && level < LEVELS.length - 1) { level++; slow = 0; resize(); }
   }
 }
 
-boot().catch((err) => {
-  console.error('[lightcone] boot failed', err);
-  const b = document.getElementById('boot');
-  if (b) b.innerHTML = `<span style="color:#D9A84E">could not load app/data — ${String(err.message || err)}</span>`;
-});
+window.lightcone = { cam, scene, photos, visit, get view() { return view; } }; // for poking at from the console
 
-if (REDUCED_MOTION) document.documentElement.classList.add('reduced');
+if (gl) {
+  photos.surveys = data.surveys;
+  photos.wake = () => wake(500);
+  addEventListener('resize', resize);
+  resize();
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
+  scene.setFigures(sky.figures);
+  if (!location.hash.slice(2) || location.hash === '#/atlas') cam.jump(STOPS[0]); // look at home while the rest loads
+  requestAnimationFrame(tick);
+  const few = scene.small, soon = (p) => p.then(() => wake(1200), (e) => console.warn(e)); // a missing layer never stops the rest
+  await Promise.all([scene.loadSky(), scene.load('bright')]).catch((e) => console.warn(e));
+  canvas.classList.add('ready');
+  wake(1500);
+  route(true);
+  soon(scene.load('milkyway', few ? 2 : 9));
+  soon(scene.loadLocal());
+  await left;
+  await soon(scene.load('near', few ? 3 : 99));
+  soon(scene.loadFirstLight());
+  await soon(scene.load('deep', few ? 2 : 99));
+  settled = performance.now() + 2500; // judge the speed once everything has loaded
+} else {
+  $('#bands').insertAdjacentHTML('beforebegin', '<p id="flat">The flight needs WebGL, which this browser has switched off or doesn’t have. The atlas and all its pictures still work.</p>');
+  if (location.hash.length < 3) go('atlas'); else route(true);
+}

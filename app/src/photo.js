@@ -10,13 +10,17 @@ void main(){vUv=vec2(aXY.x,-aXY.y)*.5+.5;vP=uWin.xy+aXY*uWin.zw;gl_Position=vec4
 const FS = `in vec2 vUv,vP; uniform sampler2D uTex,uMask; uniform vec3 uBlack; uniform float uA,uSolid; uniform int uMode; out vec4 o;
 void main(){vec4 c=texture(uTex,vUv);
   if(uMode==0){o=vec4(c.rgb*uA,c.a*uA*uSolid);return;}
-  vec2 q=vP*vP;float m=uMode==1?texture(uMask,vec2(vP.x,-vP.y)*.5+.5).a:1.-smoothstep(.55,1.,sqrt(sqrt(q.x*q.x+q.y*q.y)));
-  o=vec4(max(c.rgb-uBlack,0.)/(1.-uBlack),uSolid)*m*uA;}`;
+  vec3 b=max(c.rgb-uBlack,0.)/(1.-uBlack);
+  if(uMode==1){o=vec4(b,uSolid)*texture(uMask,vec2(vP.x,-vP.y)*.5+.5).a*uA;return;}
+  b=c.rgb/max(max(c.r,max(c.g,c.b)),.001)*max(b.r,max(b.g,b.b)); // keep the pixel's own color, or faint grain turns into red, green and blue specks
+  vec2 q=vP*vP;o=vec4(b,uSolid)*(1.-smoothstep(.55,1.,sqrt(sqrt(q.x*q.x+q.y*q.y))))*uA;}`;
 const WHOLE = [0, 0, 1, 1];
 
 export const span = (p) => 2 * Math.tan(p.wide * rad / 2) * p.dist; // the photo's longer side in Mpc
 /** Distant galaxies are drawn larger than life so you can see what they are; nearby they shrink to true size. */
 export const grow = (size, z) => clamp((z / (4 * size)) ** 0.62, 1, 24);
+/** Our galaxy, Andromeda and Triangulum share one scale, so they can be compared. They hold their size on screen from 0.08 to 2 Mpc away. */
+export const family = (z, lift = 1) => 1 + (clamp(z / 0.08, 1, 24) - 1) * lift;
 
 /** Ask for a window of a survey, box = [left, bottom, right, top] in tangents from the middle of p, at px pixels per tangent. */
 export function slice(hips, p, box, px) {
@@ -87,12 +91,13 @@ export class Photos {
     for (const p of list) {
       const q = add(p.pos, v.eye, -1), z = dot(q, v.f), size = span(p);
       if (z <= 0) continue;
-      const big = p === focus ? 1 : 0, g = p.dist > 0.02 ? grow(size, z) : 1, px = size * g / z * v.focal;
+      const big = p === focus ? 1 : 0, g = p.dist > 0.3 && p.dist < 1.2 ? family(z, v.lift) : p.dist > 0.02 ? 1 + (grow(size, z) - 1) * v.lift : 1, px = size * g / z * v.focal;
       const x = dot(q, v.r) / z * v.proj[0] + v.proj[2], y = dot(q, v.u) / z * v.proj[1] + v.proj[3];
       const reach = px / Math.min(v.w, v.h) + 1;
       // From home the panorama already shows these, so a photo only takes over as you get closer.
       let a = clamp((px / v.dpr - 14) / (v.home < 1e-4 && !big ? 220 : 40), 0, 1);
       if (!big) a *= clamp(1.4 - px / Math.max(v.w, v.h) / 25, 0, 1); // so close to something else that this is one giant pixel
+      if (!big && p.dist > 0.02 && p.dist < 0.3) a *= clamp(2 - v.home / 0.12, 0, 1); // the Magellanic Clouds would end up inside the enlarged Milky Way
       if (a > 0 && Math.abs(x) < reach && Math.abs(y) < reach) out.push({ p, z, g, px, x, y, a, big });
     }
     out.sort((a, b) => b.z - a.z);
@@ -103,7 +108,7 @@ export class Photos {
     for (const o of out.slice(-24)) {
       if (main && o.px > main.px) o.a *= shy; // a wide photo steps back for the thing you are visiting inside it
       const { p, px } = o, h = this.half(p), full = o.big && (p.photo || (p.id && `data/p/${p.id}.webp`)), k = p.dist * o.g / o.z;
-      const at = [o.x, o.y, v.proj[0] * k, v.proj[1] * k], solid = clamp((px / v.dpr - 160) / 300, 0, 1);
+      const at = [o.x, o.y, v.proj[0] * k, v.proj[1] * k], solid = o.big ? clamp((px / v.dpr - 60) / 100, 0, 1) : clamp((px / v.dpr - 260) / 300, 0, 1);
       const quad = (img, half, mode, black = [0, 0, 0], win = WHOLE) => {
         const fade = clamp((now - img.born) / 450, 0, 1);
         if (fade < 1) this.wake?.();

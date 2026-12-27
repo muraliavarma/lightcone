@@ -7,6 +7,8 @@
 # Places without a picture are views of the map itself, and their thumbnails are in shots/:
 #   view  how far back to stand, in Mpc    face  RA, Dec to look toward    pull  0 to look at home, 1 at the place
 #   ring  radius of a circle to draw       glow  1 shows the first light   only  dims every kind of dot but this one
+#   thin  1 shows only a thin slice
+# spread = true means its galaxies lie at all distances, so the sign doesn't say when "the" light left.
 
 [files] # single pictures, all CC BY 4.0: longer side in arcminutes, credit, and degrees to turn it so that north is up
 orion = ["https://cdn.esahubble.org/archives/images/publicationjpg/heic0601a.jpg", 30.03, "NASA, ESA, M. Robberto (STScI/ESA), Hubble Orion Treasury Project"]
@@ -28,6 +30,7 @@ cats-eye = ["https://cdn.esahubble.org/archives/images/large/heic0414a.jpg", 1.2
 light-echo = ["https://cdn.esahubble.org/archives/images/large/heic0503a.jpg", 2.42, "NASA, ESA, Hubble Heritage Team (STScI/AURA)", -70]
 stephans-quintet = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2208a.jpg", 6.33, "NASA, ESA, CSA, STScI", 62]
 sculptor = ["https://cdn.eso.org/images/publicationjpg/eso1025a.jpg", 38.44, "ESO/J. Emerson/VISTA, CASU", -38.2]
+cartwheel = ["https://cdn.esawebb.org/archives/images/publicationjpg/weic2211a.jpg", 2.34, "NASA, ESA, CSA, STScI", -28]
 voorwerp = ["https://cdn.esahubble.org/archives/images/large/heic1102a.jpg", 1.12, "NASA, ESA, W. Keel (Univ. of Alabama), Galaxy Zoo team", 17.9]
 
 # ---------------------------------------------------------------- our corner of the Milky Way
@@ -86,7 +89,7 @@ far = "800 ly"
 pic = "file:vela"
 tags = ["star"]
 hook = "Threads from a star that blew itself apart"
-text = "A massive star exploded here about 11,000 years ago. The blast wave is still spreading, lighting up gas in pink and orange threads. This picture is wide enough to fit nine full Moons, and it shows only part of the wreck."
+text = "A massive star exploded here about 11,000 years ago. The blast wave is still spreading, lighting up gas in pink and orange threads. This picture covers as much sky as nine full Moons, and it shows only part of the wreck."
 
 [[place]]
 id = "m78"
@@ -175,7 +178,7 @@ id = "cats-eye"
 aka = "NGC 6543"
 name = "Cat's Eye Nebula"
 at = [269.639, 66.633]
-far = "3300 ly"
+far = "4300 ly"
 pic = "file:cats-eye"
 tags = ["star"]
 hook = "A star that shed a layer every 1,500 years"
@@ -190,7 +193,7 @@ far = "3400 ly"
 wide = 0.04
 pic = "hubble"
 tags = ["star"]
-hook = "Wings hotter than 36,000 °F"
+hook = "Wings hotter than 36,000\u00a0°F"
 text = "The wings are gas thrown off by a dying star, moving at about 600,000 miles an hour. At that speed you would get from Earth to the Moon in 24 minutes. The star itself is hidden behind the dark band of dust in the middle."
 
 [[place]]
@@ -303,7 +306,7 @@ far = "12000 ly"
 wide = 0.055
 pic = "webb"
 tags = ["star"]
-hook = "The most crowded neighborhood in the galaxy"
+hook = "Hundreds of giant stars in one crowded neighborhood"
 text = "This is the biggest nearby cluster of young heavyweight stars. If the Sun sat in the middle of it, our night sky would hold hundreds of stars as bright as the full Moon. Most of them will explode within the next 40 million years."
 
 [[place]]
@@ -341,7 +344,7 @@ text = "In 2002 this star flared up to about 600,000 times the brightness of the
 [[place]]
 id = "m13"
 aka = "M13 NGC 6205"
-name = "Hercules Cluster of stars"
+name = "Hercules Star Cluster"
 at = [250.42, 36.46]
 far = "23000 ly"
 wide = 0.32
@@ -369,7 +372,7 @@ at = [266.41684, -29.00781]
 far = "26700 ly"
 pic = "file:sagittarius-a"
 tags = ["hole"]
-hook = "The black hole we all orbit"
+hook = "The black hole at the center of our galaxy"
 text = "This is a real picture, made by linking radio telescopes across the whole planet. The orange is hot gas whipping around at close to the speed of light, and the dark middle is the shadow of something four million times heavier than the Sun. From here it looks as big as a doughnut on the Moon."
 
 [[place]]
@@ -395,7 +398,7 @@ wide = 9.0
 pic = "dss"
 tags = ["big"]
 hook = "The galaxy next door, visible by eye"
-text = "Anyone in the southern half of the world can see this small galaxy on a dark night. It looks like a scrap of the Milky Way that came loose. In 1987 a star blew up in it, the closest supernova in almost four centuries."
+text = "Anyone in the southern half of the world can see this small galaxy on a dark night. It looks like a scrap of the Milky Way that came loose. In 1987 a star blew up in it, the closest supernova anyone had seen in almost four centuries."
 
 [[place]]
 id = "tarantula"
@@ -418,7 +421,7 @@ wide = 5.2
 pic = "dss"
 tags = ["big"]
 hook = "A dwarf galaxy being pulled apart"
-text = "Its bigger sister and the Milky Way have been tugging this little galaxy out of shape for billions of years. The bright ball at the upper right isn't part of it. That is 47 Tucanae, a star cluster in our own galaxy that happens to be in the way."
+text = "Its bigger sister has been tugging this little galaxy out of shape for billions of years, and now the Milky Way is pulling too. The bright ball at the upper right isn't part of it. That is 47 Tucanae, a star cluster in our own galaxy that happens to be in the way."
 
 [[place]]
 id = "ngc-346"
@@ -451,8 +454,8 @@ far = "2.5 Mly"
 wide = 3.2
 pic = "dss"
 tags = ["big", "crash"]
-hook = "The farthest thing you can see with bare eyes"
-text = "Andromeda is bigger than the Milky Way and wider than six full Moons in our sky. For a century we expected the two to collide. A 2025 study puts the odds at about fifty-fifty over the next ten billion years."
+hook = "The farthest most of us can see by eye"
+text = "Andromeda is bigger than the Milky Way and wider than six full Moons in our sky. For years a collision with us looked almost certain. A 2025 study puts the odds at about fifty-fifty over the next ten billion years."
 
 [[place]]
 id = "triangulum"
@@ -502,7 +505,7 @@ wide = 1.05
 pic = "euclid-north"
 tags = ["new", "crash"]
 hook = "A near miss that set one of them on fire"
-text = "These two swept past each other a few hundred million years ago. The big spiral barely noticed. The small one, at the top, was stirred up so badly that it has been bursting with new stars ever since. This view is from Euclid's first big release, in November 2026."
+text = "These two swept past each other a few hundred million years ago. The big spiral came away with handsome arms. The small one, at the top, was stirred up so badly that it has been bursting with new stars ever since. This view is from Euclid's first big release, in November 2026."
 
 [[place]]
 id = "cigar"
@@ -524,7 +527,7 @@ far = "12.4 Mly"
 pic = "file:centaurus-a"
 tags = ["hole", "crash"]
 hook = "It ate a spiral galaxy, and it shows"
-text = "The dusty belt is what remains of a spiral galaxy that fell in. The meal feeds a black hole about 55 million times heavier than the Sun, which fires out two jets longer than the galaxy itself. The jets are invisible to our eyes; here they are drawn from X-ray and radio images."
+text = "The dusty belt is what remains of a spiral galaxy that fell in. The meal feeds a black hole about 55 million times heavier than the Sun, which fires out two jets. They blow invisible clouds that reach far beyond the galaxy. Only the inner part is drawn here, from X-ray and radio images."
 
 [[place]]
 id = "southern-pinwheel"
@@ -653,7 +656,7 @@ far = "54 Mly"
 wide = 2.3
 pic = "rubin"
 tags = ["new", "big"]
-hook = "About ten million galaxies in one picture"
+hook = "Millions of galaxies in one picture"
 text = "This corner of the Virgo Cluster was one of Rubin's first targets: 1,185 exposures over seven nights. The big soft glows are nearby galaxies. Zoom in anywhere and the dark gaps fill up with tiny ones, millions of them, almost none ever looked at by a human."
 
 [[place]]
@@ -743,16 +746,16 @@ text = "A few hundred million years ago these were two ordinary spirals. Now the
 
 [[place]]
 id = "eyes"
-aka = "NGC 4438"
-name = "The Eyes"
+aka = "NGC 2207 IC 2163"
+name = "NGC 2207 and IC 2163"
 at = [94.09, -21.37]
-far = "80 Mly"
+far = "114 Mly"
 wide = 0.11
 pic = "legacy"
 zoom = "hubble"
 tags = ["crash"]
 hook = "A slow-motion collision that stares back"
-text = "Two spirals are brushing past each other, and the bigger one is stripping stars from the smaller. The long streamer on the right is part of the damage. In about a billion years they should settle down as a single galaxy."
+text = "Two spirals are brushing past each other, and the bigger one is stripping stars from the smaller. The long streamer on the left is part of the damage. In about a billion years they should settle down as a single galaxy."
 
 [[place]]
 id = "polar-ring"
@@ -896,10 +899,9 @@ text = "The one went through the zero. The collision sent a ripple outward, like
 [[place]]
 id = "cartwheel"
 name = "Cartwheel Galaxy"
-at = [9.421, -33.712]
+at = [9.4232, -33.7131]
 far = "500 Mly"
-wide = 0.04
-pic = "webb"
+pic = "file:cartwheel"
 tags = ["crash"]
 hook = "A bullseye, 440 million years later"
 text = "A smaller galaxy plunged through the middle of a big spiral, and the shock has been spreading ever since. The outer ring has been growing for about 440 million years, and it leaves new stars wherever it goes."
@@ -963,14 +965,15 @@ text = "In 2007 Hanny van Arkel, a Dutch teacher sorting galaxy photos online fo
 
 [[place]]
 id = "bootes-void"
+thin = 1
 name = "The Boötes Void"
 at = [222.5, 46.0]
-far = "700 Mly"
-view = 190
-face = [300, 0]
+far = "z 0.0517"
+view = 210
+face = [195, -40]
 tags = ["big", "odd"]
 hook = "A hole in the map, 330 million light-years wide"
-text = "Astronomers ran into this hole in 1981. Big galaxies are almost missing here, and even DESI's deep new survey finds only about a third of the usual crowd. If the Milky Way sat in the middle, we might not have learned that other galaxies exist until the 1960s."
+text = "Astronomers ran into this hole in 1981. Big galaxies are almost missing here, and even DESI's deep new survey finds only about half the usual crowd, and a quarter near the middle. If the Milky Way sat in the middle, we might not have learned that other galaxies exist until the 1960s."
 ring = 50
 
 [[place]]
@@ -1093,6 +1096,7 @@ id = "euclid-map"
 name = "Euclid's first map"
 at = [57.0, -42.0]
 far = "z 1.3"
+spread = true
 view = 9500
 face = [330, -8]
 tags = ["new", "big"]
@@ -1109,25 +1113,26 @@ far = "z 2.219"
 wide = 0.03
 pic = "sdss"
 tags = ["hole", "odd"]
-hook = "That blue dot outshines a hundred galaxies"
-text = "It looks like a dull star, and was cataloged as one in 1957. It is a black hole swallowing gas so greedily that we can see it across most of the universe. Estimates of its weight run from 40 to 66 billion Suns, which would make it one of the heaviest things anyone has found."
+hook = "That blue dot outshines thousands of galaxies"
+text = "It looks like a dull star, and was cataloged as one in 1957. It is a black hole swallowing gas so greedily that we can see it across most of the universe. Estimates of its weight run from 40 to 66 billion Suns, which would make it one of the heaviest black holes anyone has found."
 
 [[place]]
 id = "ultra-deep-field"
 name = "Hubble Ultra Deep Field"
 at = [53.1625, -27.7914]
 far = "z 3"
+spread = true
 wide = 0.045
 pic = "hubble"
 tags = ["big"]
 hook = "They pointed it at nothing"
-text = "Hubble stared at an almost empty bit of sky, a tenth as wide as the full Moon, for a total of eleven days. It found about 10,000 galaxies. Nearly every dot here is one. The smallest and reddest are among the first that ever formed."
+text = "Hubble stared at an almost empty bit of sky, a tenth as wide as the full Moon, for a total of eleven days. It found about 10,000 galaxies. Nearly every dot here is one. They lie at every distance, and the smallest and reddest shine from the universe's first billion years."
 
 [[place]]
 id = "earendel"
 name = "Earendel"
 at = [24.3547, -8.457]
-far = "z 6.2"
+far = "z 5.93"
 wide = 0.037
 pic = "webb"
 tags = ["lens", "star"]
@@ -1139,6 +1144,7 @@ id = "webb-needle"
 name = "Webb's needles"
 at = [53.15, -27.8]
 far = "z 9"
+spread = true
 view = 13500
 face = [320, 20]
 tags = ["big"]

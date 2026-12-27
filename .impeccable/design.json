@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T07:35:59.775Z",
+  "generatedAt": "2026-12-27T08:27:33.114Z",
   "title": "Design System: Lightcone",
   "extensions": {
     "colorMeta": {
@@ -37,16 +37,16 @@
       "milky-way-cyan": {
         "role": "primary",
         "displayName": "Milky Way Cyan",
-        "canonical": "#3ce1df",
+        "canonical": "#3ce2db",
         "tonalRamp": [
-          "oklch(15% 0.058 194)",
-          "oklch(27% 0.091 194)",
-          "oklch(39% 0.117 194)",
-          "oklch(50% 0.13 194)",
-          "oklch(61% 0.13 194)",
-          "oklch(73% 0.117 194)",
-          "oklch(84% 0.078 194)",
-          "oklch(95% 0.032 194)"
+          "oklch(15% 0.059 191)",
+          "oklch(27% 0.092 191)",
+          "oklch(39% 0.118 191)",
+          "oklch(50% 0.131 191)",
+          "oklch(61% 0.131 191)",
+          "oklch(73% 0.118 191)",
+          "oklch(84% 0.079 191)",
+          "oklch(95% 0.033 191)"
         ]
       },
       "andromeda-green": {
@@ -97,31 +97,31 @@
       "deep-orange": {
         "role": "primary",
         "displayName": "Deep Orange",
-        "canonical": "#ff7739",
+        "canonical": "#ff7834",
         "tonalRamp": [
-          "oklch(15% 0.082 43)",
-          "oklch(27% 0.127 43)",
-          "oklch(39% 0.164 43)",
-          "oklch(50% 0.182 43)",
-          "oklch(61% 0.182 43)",
-          "oklch(73% 0.164 43)",
-          "oklch(84% 0.109 43)",
-          "oklch(95% 0.045 43)"
+          "oklch(15% 0.082 44)",
+          "oklch(27% 0.128 44)",
+          "oklch(39% 0.164 44)",
+          "oklch(50% 0.182 44)",
+          "oklch(61% 0.182 44)",
+          "oklch(73% 0.164 44)",
+          "oklch(84% 0.109 44)",
+          "oklch(95% 0.046 44)"
         ]
       },
       "first-light-red": {
         "role": "primary",
         "displayName": "First Light Red",
-        "canonical": "#eb436d",
+        "canonical": "#ee3836",
         "tonalRamp": [
-          "oklch(15% 0.092 11)",
-          "oklch(27% 0.143 11)",
-          "oklch(39% 0.184 11)",
-          "oklch(50% 0.204 11)",
-          "oklch(61% 0.204 11)",
-          "oklch(73% 0.184 11)",
-          "oklch(84% 0.123 11)",
-          "oklch(95% 0.051 11)"
+          "oklch(15% 0.098 27)",
+          "oklch(27% 0.153 27)",
+          "oklch(39% 0.196 27)",
+          "oklch(50% 0.218 27)",
+          "oklch(61% 0.218 27)",
+          "oklch(73% 0.196 27)",
+          "oklch(84% 0.131 27)",
+          "oklch(95% 0.055 27)"
         ]
       },
       "ink": {
@@ -307,14 +307,21 @@
       "refersTo": "signpost",
       "description": "A small plaque standing at the real position of a place in the view.",
       "html": "<a class=\"ds-pin\" href=\"#\"><span class=\"ds-pin-photo\"></span>Whirlpool Galaxy</a>",
-      "css": ".ds-pin { position: relative; display: inline-flex; align-items: center; max-width: 200px; padding-right: 11px; border-radius: 9px; background: var(--c, #93eb68); color: #101014; font-family: Besley, Georgia, serif; font-size: 15px; line-height: 1.12; font-weight: 700; text-decoration: none; } .ds-pin-photo { flex: none; width: 44px; height: 44px; margin: 3px 7px 3px 3px; border-radius: 6px; background: #000; } .ds-pin::after { content: \"\"; position: absolute; left: 50%; top: 100%; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 0 0 2px 2px; background: inherit; } .ds-pin:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-pin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+      "css": ".ds-pin { position: relative; display: inline-flex; align-items: center; max-width: 200px; padding-right: 11px; border-radius: 9px; background: var(--c, #96ec71); color: #101014; font-family: Besley, Georgia, serif; font-size: 15px; line-height: 1.12; font-weight: 700; text-decoration: none; } .ds-pin-photo { flex: none; width: 44px; height: 44px; margin: 3px 7px 3px 3px; border-radius: 6px; background: #000; } .ds-pin::after { content: \"\"; position: absolute; left: 50%; top: 100%; width: 3px; height: 15px; margin-left: -1.5px; border-radius: 0 0 2px 2px; background: inherit; } .ds-pin:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-pin:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Nearer and farther",
+      "kind": "nav",
+      "description": "The two arms of a signpost, to whatever comes before and after this on the way out.",
+      "html": "<nav class=\"ds-arms\"><a href=\"#\">Nearer<b>Wolf-Rayet 140</b></a><a href=\"#\">Farther<b>Crab Nebula</b></a></nav>",
+      "css": ".ds-arms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 350px; } .ds-arms a { min-height: 56px; padding: 7px 8px 9px 25px; background: #101014; color: #fff; clip-path: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%); font-family: \"Libre Franklin\", sans-serif; font-size: 13px; line-height: 1.3; text-decoration: none; } .ds-arms a + a { padding: 7px 25px 9px 8px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); text-align: right; } .ds-arms a:hover { background: #33333b; } .ds-arms a:focus-visible { outline: 2px solid #fff; outline-offset: -5px; } .ds-arms b { display: block; font-family: Besley, Georgia, serif; font-size: 15px; line-height: 1.12; font-weight: 700; }"
     },
     {
       "name": "Trail",
       "kind": "custom",
       "description": "The whole spectrum, from home to first light. Map, ruler and slider in one.",
       "html": "<div class=\"ds-trail\"><a href=\"#\">Your sky</a><a href=\"#\">Milky Way</a><a href=\"#\">Cosmic web</a><a href=\"#\">First light</a></div>",
-      "css": ".ds-trail { display: flex; height: 46px; background: linear-gradient(to right, #67bdfd, #4cd0f7 13%, #3ce1df 25%, #55eaa4 37%, #c0ea47 50%, #ffcd11 63%, #ff7739 81%, #eb436d); } .ds-trail a { flex: 1; display: flex; align-items: center; padding-left: 12px; border-left: 2px solid #101014; color: #101014; font-family: \"Libre Franklin\", sans-serif; font-size: 13px; font-weight: 650; text-decoration: none; } .ds-trail a:first-child { border-left: 0; } .ds-trail a:hover { background: rgb(255 255 255 / .22); } .ds-trail a:focus-visible { outline: 3px solid #101014; outline-offset: -5px; }"
+      "css": ".ds-trail { display: flex; height: 46px; background: linear-gradient(to right, #67bdfd, #4cd0f7 13%, #3ce2db 26%, #55eaa4 37%, #c0ea47 50%, #ffcd11 63%, #ff7834 81%, #ee3836); } .ds-trail a { flex: 1; display: flex; align-items: center; padding-left: 12px; border-left: 2px solid #101014; color: #101014; font-family: \"Libre Franklin\", sans-serif; font-size: 13px; font-weight: 650; text-decoration: none; } .ds-trail a:first-child { border-left: 0; } .ds-trail a:hover { background: rgb(255 255 255 / .22); } .ds-trail a:focus-visible { outline: 3px solid #101014; outline-offset: -5px; }"
     },
     {
       "name": "Filter",
@@ -376,12 +383,12 @@
       "Don't use blur, glass, glow or gradients on anything that is not data.",
       "Don't put small labels above headings, or stripes on the side of cards.",
       "Don't use emoji or text characters as icons; draw them as 2px strokes.",
-      "Don't show an artist's impression or a made-up dot. If there is no picture, say so."
+      "Don't show a made-up dot, or an artist's impression that doesn't say so on its sign. There is one, the Milky Way from outside. If there is no picture, say so."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "98412a838e19b8fdf50493aecaf962150f08be5679a25ae190bc54644e47ace4"
+    "digest": "3b898beabf6828429fee89f7d81c9be7e221608a628e706cadb36d059b32b2e4"
   }
 }

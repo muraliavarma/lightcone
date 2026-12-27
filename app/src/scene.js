@@ -3,7 +3,7 @@
 // near or far planes and one camera works from 1 light-year to 100 billion.
 import { bind, bitmap, program, target, texture } from './gl.js';
 import { EDGE, rgb, trail } from './cosmos.js';
-import { grow } from './photo.js';
+import { family, grow } from './photo.js';
 
 const PC = 1e-6; // a parsec in Mpc
 const FULL = `void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);uv=p*.5+.5;ndc=p;gl_Position=vec4(p,0,1);}`;
@@ -33,10 +33,10 @@ void main(){
 }`;
 // stars: real brightness falls with distance; color is the star's own
 const STAR = `${PLACE}${POINT_IN}
-uniform float uLimit, uMin; out vec3 vCol; ${ID}
+uniform float uLimit, uMin, uGrow; out vec3 vCol; ${ID}
 vec3 tint(float t){t=t/255.*4.-.5;return t<.8?mix(vec3(.62,.72,1.),vec3(1.,.96,.9),clamp((t+.3)/1.1,0.,1.)):mix(vec3(1.,.96,.9),vec3(1.,.62,.34),clamp((t-.8)/1.9,0.,1.));}
 void main(){
-  vec3 p=uR*(aPos*uQ-uEye);
+  vec3 p=uR*(aPos*uQ*uGrow-uEye);
   gl_Position=vec4(2,2,2,1); gl_PointSize=1.; vCol=vec3(0); vId=vec4(0);
   if(p.z<=0.) return;
   float m=aAB.x/255.*25.-10.+5.*(log(length(p))/2.302585-1.), f=pow(10.,-.4*(m-uLimit));
@@ -51,17 +51,22 @@ void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;if(uIds=
 // galaxies that carry their own photo, one quad each, always facing you
 const CARD = `${PLACE}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aCell; layout(location=2) in float aRad;
-uniform vec3 uEye, uSkip; uniform float uPx, uSheet, uFade; out vec2 vUv; out float vA;
+uniform vec3 uEye, uSkip; uniform float uPx, uSheet, uFade, uDim; out vec2 vUv; out float vA;
 void main(){
   vec3 p=uR*(aPos-uEye); gl_Position=vec4(2,2,2,1); vA=0.; vUv=vec2(0);
   if(p.z<=0.||aCell.z!=uSheet||distance(aPos,uSkip)<aRad*2.5) return;
   float grow=clamp(pow(length(p)/(8.*aRad),.62),1.,24.), half_=aRad*1.45*grow, px=half_*uPx/p.z;
   vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
-  vA=uFade*smoothstep(1.5,5.,px); if(vA<=0.) return;
+  vA=uFade*smoothstep(1.5,5.,px)*(1.-uDim*smoothstep(1.5,4.,length(p))); if(vA<=0.) return;
   vUv=aCell.xy+vec2(q.x,1.-q.y)*(uSheet==0.?vec2(1./32.):vec2(1./64.,1./32.));
   p.xy+=(q*2.-1.)*half_; gl_Position=place(p);
 }`;
 const CARD_F = `in vec2 vUv; in float vA; uniform sampler2D uTex; out vec4 o; void main(){o=vec4(texture(uTex,vUv).rgb*vA*1.25,1);}`;
+
+// our own galaxy from outside: a picture 0.04 Mpc across, lying in the plane of the disk with home where the Sun is
+const DISK = `${PLACE} uniform vec3 uEye; uniform mat3 uGal; uniform float uGrow; out vec2 vUv;
+void main(){vUv=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=place(uR*(vec3(.7036-vUv.y,.4998-vUv.x,0.)*.04*uGrow*uGal-uEye));}`;
+const DISK_F = `in vec2 vUv; uniform sampler2D uTex; uniform float uFade; out vec4 o; void main(){o=vec4(texture(uTex,vUv).rgb*uFade,1);}`;
 
 const LINE = `${PLACE} layout(location=0) in vec3 aPos; uniform vec3 uEye; void main(){vec3 p=uR*(aPos-uEye);gl_Position=place(p);}`;
 
@@ -107,7 +112,7 @@ export class Scene {
     this.layers = {};
     this.fades = {};
     const P = (v, f) => program(gl, v, f);
-    this.p = { web: P(WEB, DOT), star: P(STAR, DOT), card: P(CARD, CARD_F), sky: P(`out vec2 uv,ndc;${FULL}`, SKY_F), cmb: P(`out vec2 uv,ndc;${FULL}`, CMB_F),
+    this.p = { web: P(WEB, DOT), star: P(STAR, DOT), card: P(CARD, CARD_F), disk: P(DISK, DISK_F), sky: P(`out vec2 uv,ndc;${FULL}`, SKY_F), cmb: P(`out vec2 uv,ndc;${FULL}`, CMB_F),
       post: P(`out vec2 uv,ndc;${FULL}`, POST), blur: P(`out vec2 uv,ndc;${FULL}`, BLUR),
       line: P(LINE, 'uniform vec4 uCol; out vec4 o; void main(){o=uCol;}') };
     const lut = new Uint8Array(512 * 4);
@@ -156,6 +161,8 @@ export class Scene {
     this.skyW = this.small ? 4096 : 8192;
   }
 
+  async loadSpiral() { this.spiral = texture(this.gl, await bitmap(`data/spiral${this.small ? '-small' : ''}.webp`)); }
+
   async loadFirstLight() { this.cmb = texture(this.gl, await bitmap('data/cmb.webp'), { repeat: true }); }
 
   async loadLocal() {
@@ -197,19 +204,21 @@ export class Scene {
 
   // how each layer looks at the distance `d` you are viewing from
   look(v) {
-    const d = v.d, dpr = v.dpr, dim = (1 - 0.9 * v.cover) * (1 - v.glow);
+    const d = v.d, dpr = v.dpr, dim = (1 - 0.9 * v.cover) * (1 - v.glow), tilt = Math.abs(GAL[2] * v.eye[0] + GAL[5] * v.eye[1] + GAL[8] * v.eye[2]) / v.home;
     return {
+      spiral: curve([[4e-3, 0], [0.018, 1], [60, 1], [200, 0]], v.home) * Math.min(1, Math.max(0, tilt * 5 - 0.3)) * dim, // edge on, a flat picture gives itself away
       sky: curve([[1e-5, 1], [2.2e-4, 0]], v.home) * dim,
       lines: curve([[2e-5, 1], [1.6e-4, 0]], v.home) * (v.tele > 3 ? 0 : 1) * dim,
       figure: v.figure ? curve([[2e-3, 1], [5e-3, 0]], v.home) * dim : 0,
       bright: { fade: curve([[1e-4, 1], [3e-3, 0]], v.home) * dim, limit: curve([[1e-6, 6.6], [3e-5, 7.4], [3e-4, 9.5], [3e-3, 13]], v.home), min: 1.5 * dpr },
-      milkyway: { fade: curve([[5e-6, 0], [1.5e-4, 0.5], [2e-3, 0.4], [0.02, 0.13], [0.06, 0.1], [0.6, 0.1], [3, 0]], v.home) * dim,
+      milkyway: { fade: curve([[5e-6, 0], [1.5e-4, 0.5], [2e-3, 0.4], [0.015, 0.14], [0.04, 0.06], [0.6, 0.05], [3, 0]], v.home) * dim,
         limit: curve([[1e-4, 9.5], [1e-3, 13.2], [1e-2, 15.8], [0.05, 17.8], [0.5, 21.5]], v.home), min: 1.35 * dpr, part: curve([[0.04, 1], [0.3, 0.12], [1, 0.03]], v.home) },
       local: { fade: curve([[0.02, 0], [0.8, 0.35], [40, 0.5], [160, 0.3], [420, 0]], d) * dim, size: [0.02, 1.5 * dpr, 4 * dpr, 1.5], focus: [0.6, 1], weight: [0.12, 2.6 / 255] },
       cards: curve([[0.03, 0], [0.4, 1], [170, 1], [420, 0]], d) * dim,
+      dim: curve([[1.6, 0.95], [6, 0]], v.home), // near Andromeda, the galaxies far behind step back
       near: { fade: curve([[12, 0], [40, 0.12], [170, 1], [8000, 1], [30000, 0.7]], d) * dim, far: curve([[900, 0], [2600, 1]], d), part: curve([[1500, 1], [6000, 0.45], [15000, 0.12], [30000, 0.05]], d),
-        size: [0.35, 1.45 * dpr, 6 * dpr, curve([[60, 2.4], [250, 1.9], [600, 0.95], [2600, 0.42], [6000, 0.3], [30000, 0.12]], d)],
-        focus: [curve([[60, 0.5], [250, 0.16], [600, 0.075], [4000, 0.09]], d), curve([[60, 0.6], [250, 0.1], [900, 0.035], [6000, 0.05]], d)], weight: [0.05, 5.6 / 255] },
+        size: [0.35, 1.45 * dpr, 6 * dpr, curve([[60, 2.4], [250, 1.9], [600, 0.95], [2600, 0.42], [6000, 0.3], [30000, 0.12]], d) * (1 + v.thin)],
+        focus: [curve([[60, 0.5], [250, 0.16], [600, 0.075], [4000, 0.09]], d) * (1 - 0.6 * v.thin), curve([[60, 0.6], [250, 0.1], [900, 0.035], [6000, 0.05]], d) * (1 - v.thin)], weight: [0.05, 5.6 / 255] },
       deep: { fade: curve([[250, 0], [1200, 0.55], [3500, 1], [40000, 1]], d) * dim, part: curve([[6000, 1], [15000, 0.35], [30000, 0.1]], d),
         size: [1.2, 1.45 * dpr, 6 * dpr, curve([[900, 1.1], [5000, 1.3], [12000, 0.7], [33000, 0.42]], d)],
         focus: [curve([[900, 0.3], [4000, 0.14], [20000, 0.2]], d), curve([[900, 0.16], [4000, 0.08], [20000, 0.14]], d)], weight: [0.1, 4.2 / 255] },
@@ -232,7 +241,7 @@ export class Scene {
       const star = L.unit === PC, prog = star ? p.star : p.web, u = this.common(v, L.unit, pick);
       u.uQ = L.meta.q || 1;
       u.uIds = pick ? 1 : 0;
-      if (star) Object.assign(u, { uLimit: o.limit, uMin: o.min });
+      if (star) Object.assign(u, { uLimit: o.limit, uMin: o.min, uGrow: family(v.home) });
       else {
         bind(gl, 0, this.ramp);
         Object.assign(u, { uRamp: 0, uUnit: L.unit, uFar: o.far || 0, uSize: o.size, uWeight: o.weight, uFocus: [v.d, 1 / (o.focus[0] * v.d), o.focus[1], 1 / v.d], uSpot: [...v.spot, ...(v.spot[0] === 6 ? [10, 0.15] : [1.5, 0.4])] });
@@ -288,6 +297,12 @@ export class Scene {
     }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); // screen
+    if (this.spiral && k.spiral > 0.004) {
+      bind(gl, 0, this.spiral);
+      p.disk.use({ ...this.common(v, 1), uGal: GAL, uGrow: family(v.home), uTex: 0, uFade: k.spiral });
+      gl.bindVertexArray(gl.empty);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
     bind(gl, 1, d.tex);
     bind(gl, 0, this.main.tex);
     this.full(p.post, { uTex: 0, uBloom: 1, uAmt: 0.45 });
@@ -306,7 +321,7 @@ export class Scene {
       gl.bindVertexArray(this.cardVao);
       this.sheets.forEach((t, i) => {
         bind(gl, 0, t);
-        p.card.use({ ...this.common(v, 1), uTex: 0, uSheet: i, uFade: k.cards, uSkip: v.skip || [1e9, 0, 0] });
+        p.card.use({ ...this.common(v, 1), uTex: 0, uSheet: i, uFade: k.cards, uDim: k.dim, uSkip: v.skip || [1e9, 0, 0] });
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cards.length);
       });
     }
@@ -349,12 +364,16 @@ export class Scene {
       if (q && r < near) { near = r; id = q; }
     }
     if (!id) return null;
-    const m = this.pickMap.findLast((q) => q.base < id), i = m.first + id - 1 - m.base, L = this.layers[m.name];
-    // read the dot's position and kind back from the graphics card
-    const c = L.chunks.find((q) => q.first === m.first), step = L.raw ? 16 : 8, rec = new DataView(new ArrayBuffer(16));
+    const m = this.pickMap.findLast((q) => q.base < id);
+    return this.dot(m.name, m.first + id - 1 - m.base);
+  }
+
+  /** Read a dot's place and kind back from the graphics card. */
+  dot(name, index) {
+    const { gl } = this, L = this.layers[name], c = L.chunks.find((q) => index >= q.first && index < q.first + q.n), step = L.raw ? 16 : 8, rec = new DataView(new ArrayBuffer(16));
     gl.bindBuffer(gl.ARRAY_BUFFER, c.buf);
-    gl.getBufferSubData(gl.ARRAY_BUFFER, (i - m.first) * step, rec, 0, step);
+    gl.getBufferSubData(gl.ARRAY_BUFFER, (index - c.first) * step, rec, 0, step);
     const at = [0, 1, 2].map((k) => (L.raw ? rec.getFloat32(k * 4, true) : rec.getInt16(k * 2, true) * L.meta.q));
-    return { name: m.name, index: i, at, kind: rec.getUint8(L.raw ? 13 : 7) };
+    return { name, index, at, kind: rec.getUint8(L.raw ? 13 : 7) };
   }
 }

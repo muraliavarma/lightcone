@@ -82,7 +82,7 @@ def picture(p, files):
 def build(p, files):
     try:
         mpc, z, yr = how_far(p["far"])
-        out = {k: p[k] for k in ("id", "aka", "name", "hook", "text", "tags", "view", "face", "pull", "ring", "glow", "only") if k in p}
+        out = {k: p[k] for k in ("id", "aka", "name", "hook", "text", "tags", "view", "face", "pull", "ring", "glow", "only", "thin", "spread") if k in p}
         out |= dict(ra=p["at"][0], dec=p["at"][1], mpc=mpc, z=round(z, 5), yr=yr)
         if "pic" in p:
             out |= picture(p, files)
@@ -112,7 +112,7 @@ def main(only=()):
     done = sorted((r for r in done if isinstance(r, dict)), key=lambda r: r["mpc"])
     used = {r["survey"] for r in done if "survey" in r} | {"legacy", "panstarrs", "euclid", "webb", "hubble", "dss"}  # the site looks through these for any galaxy
     surveys = {k: dict(url=v[0], order=v[2], credit=v[3]) for k, v in SURVEYS.items() if k in used}
-    f.write_text(json.dumps(dict(places=done, surveys=surveys), ensure_ascii=False, separators=(",", ":")))
+    f.write_text(json.dumps(dict(places=done, surveys=surveys), ensure_ascii=False, separators=(",", ":")).replace("'", "’"))
 
 
 if __name__ == "__main__":

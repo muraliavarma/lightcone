@@ -6,7 +6,8 @@ A friendly place to wander through real astronomy data. You start under your own
 nearest stars, the Milky Way, Andromeda and the cosmic web, until you see the first light in the universe from outside.
 
 Every dot is something a telescope measured, at its measured distance. Click one and you get its real photograph. For
-galaxies from DESI you also get the actual rainbow their light was spread into. Nothing is simulated.
+galaxies from DESI you also get the actual rainbow their light was spread into. Nothing is simulated. The one painted
+picture is the spiral of our own galaxy, because nobody has been outside to photograph it, and its sign says so.
 
 No accounts, analytics, cookies, backend, or generated stand-ins.
 
@@ -23,7 +24,7 @@ No accounts, analytics, cookies, backend, or generated stand-ins.
 | | How many | From |
 |---|---|---|
 | Your own sky | one 8K panorama, 47,005 bright stars | Gaia DR4, AT-HYG |
-| The Milky Way | 1,124,872 stars | Gaia DR4 |
+| The Milky Way | 1,124,872 stars, over an artist's impression of the spiral | Gaia DR4, ESA |
 | Nearby galaxies | 204,704, the biggest 3,072 with their own photo | HECATE, Siena Galaxy Atlas |
 | The cosmic web | 2,805,777 galaxies | DESI DR1 |
 | Deep time | 2,051,045 galaxies and quasars | DESI DR1, Euclid DR1, Milliquas, Webb |
@@ -37,7 +38,8 @@ clusters.
 
 ## Run it
 
-Build the data once (about 4 GB of downloads, kept in `pipeline/cache/`), then serve the folder:
+Build the data once (about 4 GB of downloads, kept in `pipeline/cache/`), then serve the folder. This needs Python 3.11 or
+newer.
 
 ```sh
 python3 -m venv .venv
@@ -59,12 +61,16 @@ node --test tests/*.js                  # cosmology, routes, camera and picture 
 npx wrangler deploy                     # static files on a Cloudflare Worker, no server code
 ```
 
+Deploy only from a folder where the data has been built: `app/data/` is not in git, and the site is empty without it.
+
 ## Credits and licenses
 
 Please keep this site non-commercial: Euclid's data license asks for it.
 
 - **Gaia DR4**: ESA/Gaia/DPAC. The night sky (`sky.webp`) is adapted from the Gaia DR4 star map by S. Moreira and
-  A. Moitinho and stays under [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/).
+  A. Moitinho. The spiral (`spiral.webp`) is adapted from
+  [The best Milky Way map, by Gaia](https://www.esa.int/ESA_Multimedia/Images/2025/01/The_best_Milky_Way_map_by_Gaia) by
+  Stefan Payne-Wardenaar. Both stay under [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/).
 - **Euclid DR1**: ESA Euclid/Euclid Consortium/NASA/DR1-2026, CC BY-NC 3.0 IGO. This work has made use of the Euclid DR1
   data from the Euclid mission of the European Space Agency (ESA), 2026, https://doi.org/10.57780/esa-d079c51.
 - **DESI DR1**: DESI Collaboration, CC BY 4.0. Spectra are served by SPARCL at NOIRLab.

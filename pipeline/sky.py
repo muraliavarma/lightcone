@@ -1,5 +1,5 @@
-"""Two whole-sky maps, both as flat longitude/latitude pictures in galactic coordinates:
-Gaia DR4's color map of the Milky Way, and the first light in the universe from Planck."""
+"""Two whole-sky maps, both as flat longitude/latitude pictures in galactic coordinates: Gaia DR4's
+color map of the Milky Way, and the first light in the universe from Planck. Plus our galaxy from outside."""
 import io
 import sys
 
@@ -7,7 +7,7 @@ import numpy as np
 from astropy.io import fits
 from PIL import Image
 
-from common import DATA
+from common import DATA, download
 from hips import SURVEYS, raw_tile, sample, tile
 
 
@@ -39,5 +39,18 @@ def first_light(w=4096):
     print("cmb", found, float(t.std()), (DATA / "cmb.webp").stat().st_size // 1024, "KB")
 
 
+def spiral(w=2048):
+    """Nobody has seen our galaxy from outside, so this is ESA's artist's impression, drawn from Gaia's measurements.
+    The distance rings on its labelled version give the scale that scene.js uses: 40,000 parsecs across."""
+    im = Image.open(download("https://media.esa.int/legacy/web/images/esa_multimedia/images/2025/01/the_best_milky_way_map_by_gaia"
+                             "/26530986-1-eng-GB/The_best_Milky_Way_map_by_Gaia.jpg", "spiral.jpg"))
+    a = np.asarray(im.convert("RGB").resize((w, w), Image.LANCZOS)).astype("f4")
+    rim = np.clip((0.87 - np.hypot(*np.mgrid[-1:1:w * 1j, -1:1:w * 1j])) / 0.2, 0, 1)
+    im = Image.fromarray((np.clip(a - 5, 0, 255) * (rim * rim * (3 - 2 * rim))[..., None]).astype("u1"))
+    im.save(DATA / "spiral.webp", quality=84, method=6)
+    im.resize((w // 2, w // 2), Image.BOX).save(DATA / "spiral-small.webp", quality=82, method=6)
+    print("spiral", [(DATA / f).stat().st_size // 1024 for f in ("spiral.webp", "spiral-small.webp")], "KB")
+
+
 if __name__ == "__main__":
-    {"sky": milky_way, "cmb": first_light}[sys.argv[1]]()
+    {"sky": milky_way, "cmb": first_light, "spiral": spiral}[sys.argv[1]]()

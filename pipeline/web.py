@@ -9,9 +9,10 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 import fetch
-from common import CACHE, RNG, crowding, dist_of_z, download, od_byte, write_points, xyz
+from common import RNG, crowding, dist_of_z, download, od_byte, write_points, xyz
 
 DESI = "https://data.desi.lbl.gov/public/dr1/survey/catalogs/dr1/LSS/iron/LSScats/v1.5/"
+MILLIQUAS = "https://quasars.org/milliquas.fits.zip"
 
 
 def desi(tracer, zmin, zmax):
@@ -86,7 +87,7 @@ def deep():
 
     add(4, *fetch.euclid(), 420_000)
 
-    with fits.open(CACHE / "milliquas.fits") as h:
+    with fits.open(download(MILLIQUAS, "milliquas.fits.zip")) as h:
         t = h[1].data
         ra, dec, z = (np.asarray(t[c], float) for c in ("RA", "DEC", "Z"))
     in_desi = cKDTree(xyz(*desi("QSO", 0.5, 4.5)[1:3], 1.0)).query(xyz(ra, dec, 1.0), distance_upper_bound=1e-5)[0] < 1e-5

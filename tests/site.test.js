@@ -13,12 +13,12 @@ test('distances and times match the standard cosmology', () => {
   near(EDGE, 13935, 2e-3);
   near(yearsOf(distOfZ(1)), 7.94e9, 5e-3);
   assert.equal(lightYears(1 / LY * 4.24), '4.2 light-years');
-  assert.equal(when(66e6), 'around the day an asteroid ended the age of dinosaurs');
+  assert.equal(when(66e6), 'around the time an asteroid ended the age of dinosaurs');
 });
 
 test('the trail runs one way and can be read backwards', () => {
   for (let t = 0; t <= 1; t += 0.01) near(trail(untrail(t)), t, 1e-9);
-  STOPS.reduce((a, b) => { assert.ok(trail(b.d) - trail(a.d) > 0.05, `${b.id} is crowded`); return b; });
+  STOPS.reduce((a, b) => { assert.ok(b.d > a.reach * 1.6 && b.d * 1.6 < b.reach, `${b.id} should stand well inside its own stretch`); return b; });
 });
 
 test('a flight starts where you are and ends where you are going', () => {

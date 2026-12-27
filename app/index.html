@@ -43,7 +43,7 @@
       <div id="words" aria-live="polite">
         <h1>From your backyard to the beginning of time.</h1>
         <p><span class="mouse">Scroll</span><span class="touch">Pinch</span> to fly outward. Every star and galaxy you pass is real, measured by a telescope.</p>
-        <p class="actions"><button class="go" id="take-off">Take off</button><a class="quiet" href="#/atlas">Open the atlas</a></p>
+        <p class="actions"><button class="go" id="take-off">Take off</button></p>
         <noscript><p>The flight needs JavaScript. Please turn it on and reload the page.</p></noscript>
       </div>
     </section>
@@ -53,9 +53,8 @@
 
   <dialog id="atlas" aria-label="Atlas">
     <div class="finder">
-      <h2>Atlas</h2>
+      <div class="bar"><h2 tabindex="-1">Atlas</h2><a class="button" id="shut" href="#/">Back to the view</a></div>
       <label><span>Search</span><input type="search" id="find" placeholder="Orion, M31, Sirius, Leo…" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
-      <a class="button" id="shut" href="#/">Back to the view</a>
       <div class="filters" role="group" aria-label="Show only"></div>
     </div>
     <div id="found" hidden></div>
@@ -63,20 +62,21 @@
     <footer id="about">
       <h2>What you are looking at</h2>
       <div class="columns">
-        <p>Everything here is a measurement. The stars are from Gaia, the European satellite that has mapped nearly two billion of them. Most of the galaxies are from DESI in Arizona, which measured the distance to each one by splitting its light into a rainbow. The newest are from Euclid, whose first large map came out on November 12, 2026, and the farthest are from the Webb telescope.</p>
+        <p>Every dot here is a measurement. The stars are from Gaia, the European satellite that has mapped nearly two billion of them. Most of the galaxies are from DESI in Arizona, which measured the distance to each one by splitting its light into a rainbow. The newest are from Euclid, whose first large map came out on November 12, 2026, and the farthest are from the Webb telescope.</p>
         <p>You see a fair sample, not everything: about 1.1 million stars, 2.8 million nearer galaxies and 2 million far ones, so that it runs on a phone. The photographs are the real thing. Where a sharper survey picture exists, it streams in as you zoom.</p>
       </div>
       <h2>What we changed so you can see it</h2>
       <ul>
-        <li>Color shows distance, from blue nearby to red far away. Stars and photographs keep their own colors.</li>
+        <li>Color shows distance, from blue nearby to red far away. Stars keep their own colors. Photographs keep the colors their makers chose, because many show light our eyes can’t see.</li>
         <li>Galaxies in crowded places are drawn brighter, so the threads of the cosmic web stand out.</li>
-        <li>Galaxy photos are drawn larger than life until you get close, up to 24 times, and always turn to face you. Nobody has seen their other sides.</li>
+        <li>Galaxies are drawn larger than life until you get close, up to 24 times. Their photos always turn to face you, because nobody has seen their other sides.</li>
+        <li>The spiral of our own galaxy is an artist’s impression based on Gaia’s measurements. Everyone who could take the picture lives inside it.</li>
         <li>Inside galaxy clusters, fast orbits smear the measured distances into long streaks pointing at Earth. We squeezed each cluster back into a ball.</li>
         <li>Far away means long ago. We place each galaxy where it is now, and show it as it was when its light left.</li>
       </ul>
       <h2>Where it comes from</h2>
       <ul class="credits">
-        <li>Night sky and stars: <a href="https://www.cosmos.esa.int/web/gaia">ESA/Gaia/DPAC</a>, Gaia DR4 (sky picture by S. Moreira and A. Moitinho, CC BY-SA 3.0 IGO); bright stars from <a href="https://github.com/astronexus/ATHYG-Database">AT-HYG</a> (CC BY-SA 4.0); constellation figures from <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> (BSD).</li>
+        <li>Night sky and stars: <a href="https://www.cosmos.esa.int/web/gaia">ESA/Gaia/DPAC</a>, Gaia DR4 (sky picture by S. Moreira and A. Moitinho, <a href="https://www.esa.int/ESA_Multimedia/Images/2025/01/The_best_Milky_Way_map_by_Gaia">spiral</a> by Stefan Payne-Wardenaar, both CC BY-SA 3.0 IGO); bright stars from <a href="https://github.com/astronexus/ATHYG-Database">AT-HYG</a> (CC BY-SA 4.0); constellation figures from <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> (BSD).</li>
         <li>Nearby galaxies: <a href="https://hecate.ia.forth.gr">HECATE</a>, the <a href="https://www.legacysurvey.org/sga/">Siena Galaxy Atlas</a> and <a href="https://github.com/mattiaverga/OpenNGC">OpenNGC</a> (names, CC BY-SA 4.0).</li>
         <li>The cosmic web: <a href="https://data.desi.lbl.gov/doc/releases/dr1/">DESI DR1</a> (CC BY 4.0). This research used data obtained with the Dark Energy Spectroscopic Instrument, managed by Lawrence Berkeley National Laboratory. Spectra are served by <a href="https://astrosparcl.datalab.noirlab.edu">SPARCL at NOIRLab</a>.</li>
         <li>Deep time: <a href="https://www.cosmos.esa.int/web/euclid/dr1-data-credits">ESA Euclid/Euclid Consortium/NASA/DR1-2026</a> (CC BY-NC 3.0 IGO), <a href="https://quasars.org/milliquas.htm">Milliquas</a>, and the <a href="https://dawn-cph.github.io/dja/">DAWN JWST Archive</a>.</li>

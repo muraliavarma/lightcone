@@ -11,15 +11,15 @@ Mode: Experience. Audience: curious people, not astronomers, on a laptop or phon
 
 ## Direction contract
 
-**THESIS:** The universe has a visitor centre. There is one trail, from your own night sky to the first light, and it is signposted. Refuses the space-app default: a dark cockpit of layer toggles, glass panels and tiny mono readouts.
+**THESIS:** The universe has a visitor center. There is one trail, from your own night sky to the first light, and it is signposted. Refuses the space-app default: a dark cockpit of layer toggles, glass panels and tiny mono readouts.
 
-**OWN-WORLD:** Enamel trail signs. Every distance has its own enamel, running through the spectrum from blue (home) to deep red (first light). Signs are solid colour with black type and one thin black keyline set in from the edge. Names in Besley, a Clarendon like the ones on park signs and school science books; everything else in Libre Franklin. The only gradient in the interface is the spectrum itself, because there it is data.
+**OWN-WORLD:** Enamel trail signs. Every distance has its own enamel, running through the spectrum from blue (home) to deep red (first light). Signs are solid color with black type and one thin black keyline set in from the edge. Names in Besley, a Clarendon like the ones on park signs and school science books; everything else in Libre Franklin. The only gradient in the interface is the spectrum itself, because there it is data.
 
-**STORY:** You start under your own sky. Scrolling down takes you outwards, and one sign at the lower left keeps telling you where you are and what is worth stopping for. Colour means distance everywhere: dots, signs, atlas pages and the trail. Clicking anything flies you to it and shows its real photograph.
+**STORY:** You start under your own sky. Scrolling down takes you outward, and one sign at the lower left keeps telling you where you are and what is worth stopping for. Color means distance everywhere: dots, signs, atlas pages and the trail. Clicking anything flies you to it and shows its real photograph.
 
 **FIRST VIEWPORT:** Full-bleed Gaia DR4 Milky Way with a few photo pins on it. Lower left, one large blue sign with the headline, a sentence, and the primary button "Take off". Along the bottom, the full-width spectrum with dark lines for the stops and a marker at home. Top right, two plain buttons: Atlas, Surprise me. Nothing else.
 
-**FORM:** One continuous trail with a single sign, chosen over a gallery grid, a layer explorer, a chaptered scroll story and a sky chart. seed: none (unavailable)
+**FORM:** One continuous trail with a single sign, chosen over a gallery grid, a layer explorer, a chaptered scroll story and a sky chart. seed: none (skipped)
 
 **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 

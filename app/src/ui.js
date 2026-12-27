@@ -1,13 +1,13 @@
 // The parts made of HTML: the sign, the signposts, the trail along the bottom and the atlas.
-import { css, EDGE, lightYears, LY, trail, when } from './cosmos.js';
+import { css, EDGE, light, lightYears, LY, trail } from './cosmos.js';
 import { add, clamp, len, project } from './camera.js';
 import { STOPS } from './stops.js';
 
 export const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const LEFT = arrow('M19 12H5m6-6-6 6 6 6'), RIGHT = arrow('M5 12h14m-6-6 6 6-6 6');
 export const color = (mpc) => css(trail(mpc));
+/** The constellation a spot in the sky belongs to. The grid is packed in pipeline/stars.py. */
+export const constellation = (sky, ra, dec) => sky.constellations[sky.grid.charCodeAt(180 * Math.min(89, Math.floor(dec / 2 + 45)) + Math.floor(ra / 2) % 180) - 35];
 const thumb = (p) => `<img src="data/t/${p.id}.webp" width="480" height="480" alt="" loading="lazy" decoding="async">`;
 
 // ---------------------------------------------------------------- the sign
@@ -40,19 +40,20 @@ export class Sign {
   stop(i) {
     const s = STOPS[i], next = STOPS[i + 1];
     this.write(`<h2>${s.name}</h2><p>${s.text}</p>
-      <ul class="nears">${s.see.map((id) => this.byId[id]).map((p) => `<li><a class="near" href="#/${p.id}">${thumb(p)}<span class="name">${esc(p.name)}</span></a></li>`).join('')}</ul>
-      <p class="actions">${next ? `<a class="go" href="#/${next.id}">Next stop: ${next.name}</a>` : '<a class="go" href="#/atlas">Open the atlas</a><a class="quiet" href="#/">Take me home</a>'}</p>`);
+      <ul class="nears">${s.see.map((id) => this.byId[id]).map((p) => `<li><a class="near" href="#/${p.id}">${thumb(p)}<span><span class="name">${esc(p.name)}</span>${esc(p.hook)}</span></a></li>`).join('')}</ul>
+      <div class="way"><p class="actions">${next ? `<a class="go" href="#/${next.id}">Next stop: ${next.name}</a>` : '<a class="go" href="#/atlas">Open the atlas</a><a class="quiet" href="#/">Take me home</a>'}</p></div>`);
+  }
+
+  /** Two arms of a signpost, to whatever comes before and after this on the way out. */
+  walk(nearer = { id: '', name: 'Home' }, farther) {
+    const arm = (p, word) => `<a href="#/${p.id}">${word}<span class="name">${esc(p.name)}</span></a>`;
+    return `<nav class="walk" aria-label="Along the trail">${arm(nearer, 'Nearer')}${farther ? arm(farther, 'Farther') : ''}</nav>`;
   }
 
   place(p, nearer, farther) {
-    this.write(`<h2>${esc(p.name)}</h2><p class="hook">${esc(p.hook)}</p><p>${esc(p.text)}</p>${this.light(p)}
-      <nav class="walk" aria-label="Along the trail">${nearer ? `<a href="#/${nearer.id}">${LEFT}<span>Nearer<span class="name">${esc(nearer.name)}</span></span></a>` : '<a href="#/">' + LEFT + '<span>Nearer<span class="name">Home</span></span></a>'}
-      ${farther ? `<a href="#/${farther.id}"><span>Farther<span class="name">${esc(farther.name)}</span></span>${RIGHT}</a>` : ''}</nav>
+    this.write(`<h2>${esc(p.name)}</h2><p class="hook">${esc(p.hook)}</p><p>${esc(p.text)}</p>${p.spread ? '' : `<p>${light(p.dist, p.yr)}</p>`}
+      <div class="way">${this.walk(nearer, farther)}</div>
       ${p.credit ? `<p class="small">Photo: ${esc(p.credit)}</p>` : ''}`, color(p.dist));
-  }
-
-  light(p) {
-    return p.yr ? `<p>It is ${p.dist > 3500 ? 'now ' : ''}${lightYears(p.dist)} away. The light you are seeing left ${when(p.yr)}.</p>` : '';
   }
 
   /** Anything without a story of its own: a dot, a catalog galaxy, a star, a constellation. */
@@ -89,21 +90,32 @@ export class Pins {
     this.places = places.filter((p) => p.wide);
     this.box = $('#pins');
     this.you = { id: '', name: 'You are here', pos: [0, 0, 0], dist: 1e-6, plain: true };
+    document.fonts.ready.then(() => this.pool.forEach(this.fit));
   }
 
   el(p) {
-    let e = this.pool.get(p.id);
+    let e = this.pool.get(p.key || p.id);
     if (!e) {
       e = document.createElement('a');
       e.className = p.plain ? 'pin plain' : 'pin';
       e.href = `#/${p.id}`;
       e.draggable = false;
       e.style.setProperty('--c', color(p.dist));
-      e.innerHTML = `${p.plain ? '' : thumb(p).replace(' loading="lazy"', '')}<span class="name">${esc(p.name)}${p.note ? `<small>${p.note}</small>` : ''}</span>`;
+      e.innerHTML = `${p.plain ? '' : thumb(p).replace(' loading="lazy"', '')}<span class="name">${esc(p.name)}${p === this.you ? '' : `<small>${lightYears(p.dist)}</small>`}</span>`;
       this.box.append(e);
-      this.pool.set(p.id, e);
+      this.pool.set(p.key || p.id, e);
+      this.fit(e);
     }
     return e;
+  }
+
+  /** A box around wrapped words keeps its full width, so measure the words and cut it to size. */
+  fit(e) {
+    const n = e.lastChild, r = document.createRange();
+    n.style.cssText = '';
+    const { paddingLeft: a, paddingRight: b } = getComputedStyle(n), words = [n.firstChild, n.lastChild].map((t) => { r.selectNodeContents(t); return r.getBoundingClientRect().width; });
+    n.style.cssText = `width:${Math.ceil(Math.max(...words) + parseFloat(a) + parseFloat(b)) + 1}px;max-width:none`;
+    e.size = [e.offsetWidth, e.offsetHeight + 15]; // with its post
   }
 
   /** Which places deserve a signpost right now, best first. */
@@ -117,23 +129,23 @@ export class Pins {
         return off < size * 0.42 && p.wide < focus.wide / 3 && Math.abs(p.dist / focus.dist - 1) < 0.35 ? { p, s: off } : null;
       }
       if (home) s = (FAMOUS.indexOf(p.id) + 1 || 60) / 60;
-      else if (p.dist < 0.02 !== cam.out < 0.3 && !(p.dist < 0.1 && cam.out < 1)) return null;
+      else if (p.dist < 0.1 !== cam.out < 0.3 || (cam.out < 2 && p.dist > 1.2)) return null; // first our galaxy, then its family, then everything
       else s = Math.abs(trail(p.dist) - t) * 3 + (off > cam.d * 1.6 ? 0.5 : 0) + (FAMOUS.includes(p.id) ? 0 : 0.12);
-      return { p, s: s - (old.has(p) ? 0.12 : 0) };
+      return { p, s: s - (old.has(p) ? 0.02 : 0) }; // those already up have a slight edge, or they would flicker
     }).filter(Boolean).sort((a, b) => a.s - b.s).map((x) => x.p);
   }
 
-  /** `only`: show just these, instead of the best places around. */
+  /** `only`: show just these, instead of the best places around. `quiet`: none of them, as in flight. */
   update(now, v, cam, { focus, most, avoid, quiet, size, only }) {
     const spot = (p) => { const q = project(v, p.pos); return q && [q[0] / v.dpr, q[1] / v.dpr - Math.min(90, size(p) * 0.42)]; }; // stand clear of the picture
     if (now > this.next) {
       this.next = now + 180;
-      const small = v.w / v.dpr < 760, W = small ? 132 : 172, H = small ? 60 : 72, taken = [...avoid], pick = [];
-      const list = quiet ? [] : [...(v.home > 3e-6 && (only || (cam.out < 9000 && !focus)) ? [this.you] : []), ...(only || this.rank(v, cam, focus))];
+      const small = v.w / v.dpr < 760, guess = small ? [132, 60] : [190, 78], taken = [...avoid], pick = [];
+      const list = [...(v.home > 3e-6 && !focus ? [this.you] : []), ...(quiet ? [] : only || this.rank(v, cam, focus))];
       for (const p of list) {
         const q = spot(p);
         if (!q || pick.length >= most) continue;
-        const w = p.plain ? 124 : W, box = [q[0] - w / 2, q[1] - H, q[0] + w / 2, q[1]];
+        const [w, h] = this.pool.get(p.key || p.id)?.size || guess, box = [q[0] - w / 2, q[1] - h, q[0] + w / 2, q[1]];
         if (box[0] < 6 || box[2] > v.w / v.dpr - 6 || box[1] < 74 || taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
         taken.push([box[0] - 10, box[1] - 8, box[2] + 10, box[3] + 8]);
         pick.push(p);
@@ -167,19 +179,26 @@ export class Ruler {
     const el = this.el = $('#trail'), stops = [];
     for (let i = 0; i <= 40; i++) stops.push(css(i / 40));
     el.style.background = `linear-gradient(to right, ${stops.join(',')})`;
-    const edge = (i) => (i <= 0 ? 0 : i >= STOPS.length ? 100 : 50 * (trail(STOPS[i - 1].d) + trail(STOPS[i].d))); // each stop owns the stretch that is nearest to it
-    el.insertAdjacentHTML('beforeend', STOPS.map((s, i) => `<a href="#/${s.id === 'home' ? '' : s.id}" tabindex="-1" draggable="false" style="left:${edge(i).toFixed(2)}%;width:${(edge(i + 1) - edge(i)).toFixed(2)}%">${s.short}</a>`).join('') + '<div id="here"><p></p></div>');
+    const edge = (i) => (i ? 100 * trail(STOPS[i - 1].reach) : 0);
+    el.insertAdjacentHTML('beforeend', STOPS.map((s, i) => `<a href="#/${s.id === 'home' ? '' : s.id}" tabindex="-1" draggable="false" style="left:${edge(i).toFixed(2)}%;width:${(edge(i + 1) - edge(i)).toFixed(2)}%">${s.name.replace(/^The (.)/, (_, c) => c.toUpperCase())}</a>`).join('') + '<div id="here"><p></p></div>');
     this.here = $('#here');
     this.text = $('#here p');
+    this.labels = el.querySelectorAll('a');
   }
 
-  update(out) {
+  /** `i` is the stop whose stretch of the trail this is. */
+  update(out, i) {
     const W = innerWidth, t = trail(out), key = `${(t * W).toFixed(1)}|${W}`;
     if (key === this.key) return;
     this.key = key;
-    const words = out * LY < 1.6 ? 'You are at home' : out > EDGE ? 'Outside everything we can see' : `${lightYears(out)} from home`;
+    const far = out > EDGE ? 'outside everything we can see' : `${lightYears(out)} from home`, words = out * LY < 1.6 ? 'You are at home' : `${STOPS[i].name}, ${far}`;
     this.here.style.transform = `translateX(${(clamp(t, 0.004, 0.996) * W).toFixed(1)}px)`;
-    if (words !== this.words) { this.text.textContent = this.words = words; this.w = this.text.offsetWidth; }
+    if (words !== this.words) {
+      this.words = words;
+      this.text.innerHTML = out * LY < 1.6 ? words : `<b class="name">${this.labels[i].textContent}</b> ${far.replace(' from home', '<i> from home</i>')}`;
+      this.w = this.text.offsetWidth;
+      this.labels.forEach((a, k) => a.classList.toggle('on', k === i));
+    }
     this.text.style.transform = `translateX(${(clamp(t * W - 14, 8, W - this.w - 8) - t * W).toFixed(1)}px)`;
     const c = css(Math.round(t * 200) / 200);
     if (c !== this.c) document.documentElement.style.setProperty('--here', this.c = c);
@@ -190,13 +209,14 @@ export class Ruler {
 
 // ---------------------------------------------------------------- the atlas
 const FILTERS = { all: 'Everything', new: 'Brand new', star: 'Star births and deaths', crash: 'Crashes', hole: 'Black holes', lens: 'Bent light', odd: 'Oddballs', big: 'The big picture' };
-const BANDS = [
-  ['Our own galaxy', 'home', 0.02, 'Everything in this band belongs to the Milky Way. Most of it is dust and gas, on its way to becoming stars or left behind by them.'],
-  ['The neighbors', 'andromeda-and-us', 5, 'The nearest other galaxies. A few of them can be seen without a telescope, if you get away from the lights.'],
-  ['The neighborhood', 'the-neighborhood', 48, 'Out to about 150 million light-years. The light in this band left while whales were learning to swim.'],
-  ['The cosmic web', 'the-cosmic-web', 900, 'Galaxies in clusters, threads and voids. Crashes are common out here.'],
-  ['Deep time', 'deep-time', 9000, 'Whole clusters of galaxies act as lenses out here, bending and stretching what lies behind them.'],
-  ['First light', 'first-light', Infinity, 'The first few hundred million years, and the glow of the Big Bang itself.'],
+const BANDS = [ // one for every stop after home
+  'Next door, for a galaxy this size. Most of these are clouds where stars are being born, or what a dying star left behind.',
+  'The rest of our own galaxy, with the black hole in the middle of it and the two small galaxies that keep it company.',
+  'The nearest big galaxies after our own. From a dark place you can see Andromeda without a telescope, and most of the others with good binoculars.',
+  'Out to about 200 million light-years. The light in this band set off anywhere from the age of dinosaurs to the time of the early apes.',
+  'Galaxies in clusters, threads and voids. Crashes are common out here.',
+  'Whole clusters of galaxies act as lenses out here, bending and stretching what lies behind them.',
+  'The first few hundred million years, and the glow of the Big Bang itself.',
 ];
 const LARGE = new Set(['orion', 'trifid-lagoon', 'cliffs', 'andromeda', 'm81-m82', 'sombrero', 'treasure-chest', 'fornax-a', 'perseus-cluster', 'cartwheel', 'first-deep-field', 'euclid-map', 'cold-spot']);
 
@@ -221,12 +241,12 @@ export class Atlas {
     this.el = $('#atlas');
     this.places = places;
     this.sky = sky;
-    const tile = (p) => `<li data-id="${p.id}" data-tags="${p.tags.join(' ')}"><a class="tile" href="#/${p.id}">${thumb(p)}<span class="name">${esc(p.name)}</span>${esc(p.hook)}</a></li>`;
+    const tile = (p) => `<li data-id="${p.id}" data-tags="${p.tags.join(' ')}" style="--c:${color(p.dist)}"><a class="tile" href="#/${p.id}">${thumb(p)}<span class="name">${esc(p.name)}</span>${esc(p.hook)}</a></li>`;
     let from = 0;
-    $('#bands').innerHTML = BANDS.map(([name, stop, to, text]) => {
-      const list = places.filter((p) => p.dist >= from && p.dist < to), c = css(trail(Math.sqrt(list[0].dist * list.at(-1).dist)));
-      from = to;
-      return `<section class="band" style="--c:${c}"><div class="about"><h3>${name}</h3><p>${text}</p><p><a class="go" href="#/${stop === 'home' ? '' : stop}">See it in the view</a></p></div><ul class="tiles">${list.map(tile).join('')}</ul></section>`;
+    $('#bands').innerHTML = BANDS.map((text, i) => {
+      const s = STOPS[i + 1], list = places.filter((p) => p.dist >= from && p.dist < s.reach);
+      from = s.reach;
+      return `<section class="band" style="--c:${color(s.d)}"><div class="about"><h3>${s.name}</h3><p>${text}</p><p><a class="go" href="#/${s.id}">See it in the view</a></p></div><ul class="tiles">${list.map(tile).join('')}</ul></section>`;
     }).join('');
     const box = $('.filters');
     box.innerHTML = Object.entries(FILTERS).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
@@ -242,6 +262,7 @@ export class Atlas {
     this.input.value = '';
     this.search('');
     for (const b of $('.filters').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+    $('#bands').classList.toggle('mixed', k !== 'all'); // a few of everything look better together than in six half-empty bands
     for (const band of $('#bands').children) {
       const li = [...band.querySelectorAll('li')];
       li.forEach((x) => { x.hidden = k !== 'all' && !x.dataset.tags.split(' ').includes(k); });
@@ -258,6 +279,7 @@ export class Atlas {
       const all = [...ul.children].sort((a, b) => this.order.get(a) - this.order.get(b)), li = all.filter((x) => !x.hidden), n = li.length;
       const C = getComputedStyle(ul).gridTemplateColumns.split(' ').length, size = 2 * C - 3; // tiles in a block with one big picture
       li.forEach((x) => { x.className = ''; });
+      if ($('.mixed')) { ul.append(...all); continue; }
       let f = Math.min(li.filter((x) => LARGE.has(x.dataset.id)).length, Math.ceil(n / (3 * C)), Math.floor(n / size));
       const rest = (k) => n - k * size, rows = (k) => Math.ceil(rest(k) / C), good = (k) => rest(k) === 0 || rows(k) * C <= 2 * rest(k);
       while (f > 0 && !good(f)) f--;
@@ -290,11 +312,11 @@ export class Atlas {
     if (!this.el.open) this.el.showModal();
     this.fit();
     this.names ||= fetch('data/names.json').then((r) => r.json(), () => []);
-    if (find) this.input.focus(); else $('#shut').focus({ preventScroll: true });
+    (find ? this.input : $('#atlas h2')).focus({ preventScroll: true });
   }
 
   async search(q) {
-    const flat = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9*]+/g, ' ').trim(), want = flat(q), box = $('#found');
+    const flat = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9*]+/g, ' ').trim(), want = flat(q), box = $('#found');
     $('#bands').hidden = $('#about').hidden = $('.filters').hidden = !!want;
     box.hidden = !want;
     if (!want) return;
@@ -308,16 +330,24 @@ export class Atlas {
       if (s) hits.push([s + bonus, make]);
     };
     for (const p of this.places) {
-      test(`${p.name} ${p.aka || ''}`, 15, () => ({ href: p.id, name: p.name, text: p.hook, img: thumb(p), dist: p.dist }));
-      if (want.length > 3) test(p.hook + ' ' + p.text, -25, () => ({ href: p.id, name: p.name, text: p.hook, img: thumb(p), dist: p.dist }));
+      const make = () => ({ href: p.id, name: p.name, text: p.hook, img: thumb(p), dist: p.dist });
+      test(`${p.name} ${p.aka || ''}`, 15, make);
+      if (this.sky) test(constellation(this.sky, p.ra, p.dec), 1, make); // searching for Leo also finds what there is to see in it
+      if (want.length > 3) test(p.hook + ' ' + p.text, -25, make);
       for (const a of (p.aka || '').match(/(NGC|IC) \d+/g) || []) known.add(a);
     }
-    STOPS.forEach((s) => test(`${s.name} ${s.short}`, 10, () => ({ href: s.id === 'home' ? '' : s.id, name: s.name, text: 'A stop on the trail', dist: s.d })));
+    for (const s of STOPS) {
+      const make = () => ({ href: s.id === 'home' ? '' : s.id, name: s.name, text: 'A stop on the trail', dist: s.d });
+      test(s.name, 10, make);
+      if (want.length > 3) test(s.text, -20, make);
+    }
     for (const f of this.sky?.figures || []) test(f.name, 5, () => ({ href: `constellation/${f.id}`, name: f.name, text: 'Constellation', dist: 1e-4, img: figure(f) }));
     for (const s of this.sky?.stars || []) test(s.name, 8, () => ({ href: `star/${encodeURIComponent(s.name)}`, name: s.name, text: `Star, ${lightYears(s.pc / 1e6)} away`, dist: s.pc / 1e6, img: STAR }));
     names.forEach((n, i) => { if (!known.has(n[1].match(/(NGC|IC) \d+/)?.[0] || n[0])) test(`${n[0]} ${n[1]}`, Math.min(4, n[5] / 5), () => ({ href: `named/${i}`, name: n[0], text: `Galaxy${n[1] ? `, also ${n[1]}` : ''}, ${lightYears(n[4])} away`, dist: n[4], img: GALAXY })); });
     const seen = new Set(), rows = hits.sort((a, b) => b[0] - a[0]).map((h) => h[1]()).filter((h) => !seen.has(h.href) && seen.add(h.href)).slice(0, 30);
-    box.innerHTML = rows.length ? `<ol>${rows.map((h) => `<li><a class="hit" href="#/${h.href}" style="--c:${color(h.dist)}">${h.img || '<i></i>'}<span><span class="name">${esc(h.name)}</span><small>${esc(h.text)}</small></span></a></li>`).join('')}</ol>`
-      : `<p>Nothing here is called “${esc(q)}”. Try a constellation, a bright star, or a number like M31 or NGC 4565.</p>`;
+    box.innerHTML = (rows.length ? `<ol>${rows.map((h) => `<li><a class="hit" href="#/${h.href}" style="--c:${color(h.dist)}">${h.img || '<i></i>'}<span><span class="name">${esc(h.name)}</span><small>${esc(h.text)}</small></span></a></li>`).join('')}</ol>`
+      : `<p>Nothing here is called “${esc(q)}”. Try a constellation, a bright star, or a number like M31 or NGC 4565.</p>`) + (rows.length < 5 ? '<p><button class="go">Take me somewhere surprising</button></p>' : '');
+    const lucky = box.querySelector('button');
+    if (lucky) lucky.onclick = () => $('#surprise').click();
   }
 }

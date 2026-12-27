@@ -15,7 +15,7 @@ import validate
 import web
 
 STEPS = dict(bright=stars.bright, milkyway=stars.milkyway, galaxies=galaxies.main, near=web.near, deep=web.deep,
-             sky=sky.milky_way, cmb=sky.first_light, places=places.main)
+             sky=sky.milky_way, cmb=sky.first_light, spiral=sky.spiral, places=places.main)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or STEPS:

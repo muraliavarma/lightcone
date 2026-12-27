@@ -53,6 +53,7 @@ def main():
     for p in places["places"]:
         assert (DATA / "t" / f"{p['id']}.webp").stat().st_size, f"{p['id']}: no thumbnail"
         assert "wide" not in p or ((DATA / "p" / f"{p['id']}.webp").stat().st_size and p["credit"]), f"{p['id']}: no picture"
+        assert "twice" not in p or (DATA / "p" / f"{p['id']}-2x.webp").stat().st_size, f"{p['id']}: no sharper copy"
         assert p.get("survey", "legacy") in places["surveys"], f"{p['id']}: unknown survey"
     stops, ui = ((APP / "src" / f).read_text() for f in ("stops.js", "ui.js"))
     named = re.findall(r"see: \[(.*?)\]", stops) + re.findall(r"(?:FAMOUS = \[|LARGE = new Set\(\[)(.*?)\]", ui, re.S)

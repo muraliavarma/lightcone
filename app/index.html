@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="modulepreload" href="src/cosmos.js"><link rel="modulepreload" href="src/camera.js"><link rel="modulepreload" href="src/gl.js"><link rel="modulepreload" href="src/photo.js">
   <link rel="modulepreload" href="src/scene.js"><link rel="modulepreload" href="src/stops.js"><link rel="modulepreload" href="src/ui.js">
-  <link rel="preload" href="data/places.json" as="fetch" crossorigin><link rel="preload" href="data/sky.json" as="fetch" crossorigin>
+  <script>const early = ['places', 'sky'].map((n) => fetch(`data/${n}.json`).then((r) => r.json())); // before the modules arrive; Safari would download a preloaded file twice</script>
   <script type="module" src="src/main.js"></script>
 </head>
 <body>

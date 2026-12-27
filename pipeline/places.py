@@ -10,7 +10,7 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 
 from common import COSMO, DATA, HERE, dist_of_z, download
-from hips import SURVEYS, cut
+from hips import ESA, SURVEYS, cut
 
 Image.MAX_IMAGE_PIXELS = None
 BIG, THUMB = 1800, 480
@@ -51,6 +51,7 @@ def soften(rgba, haze, round_):
 
 def picture(p, files):
     kind, _, name = p["pic"].partition(":")
+    twice = False
     if name:
         url, arcmin, credit, turn = (*files[name], 0)[:4]
         im = Image.open(download(url, f"pic-{name}.jpg")).convert("RGBA")
@@ -68,6 +69,9 @@ def picture(p, files):
     else:
         im, _ = cut(kind, *p["at"], p["wide"], BIG)
         wide, credit = p["wide"], SURVEYS[kind][3]
+        if SURVEYS[kind][0].startswith(ESA):  # the cutout service is too slow with these, so zooming in gets a copy of our own
+            twice = True
+            cut(kind, *p["at"], wide, 2 * BIG)[0].convert("RGB").save(DATA / "p" / f"{p['id']}-2x.webp", quality=80, method=6)
     im, black = soften(im, p.get("black", 46), p.get("round"))
     im.save(DATA / "p" / f"{p['id']}.webp", quality=84, method=6)
     side = min(im.size)
@@ -76,7 +80,7 @@ def picture(p, files):
     m = 0.045 if min(im.size) == max(im.size) else 0.06
     sq.crop([int(side * m)] * 2 + [int(side * (1 - m))] * 2).resize((THUMB, THUMB), Image.LANCZOS).save(
         DATA / "t" / f"{p['id']}.webp", quality=80, method=6)
-    return dict(wide=wide, ar=round(im.width / im.height, 4), credit=credit, black=black)
+    return dict(wide=wide, ar=round(im.width / im.height, 4), credit=credit, black=black) | ({"twice": 1} if twice else {})
 
 
 def build(p, files):
@@ -87,7 +91,7 @@ def build(p, files):
         if "pic" in p:
             out |= picture(p, files)
             survey = p.get("zoom") or p["pic"]
-            if survey in SURVEYS:
+            if survey in SURVEYS and "twice" not in out:
                 out["survey"] = survey
         else:  # a view of the map itself: its thumbnail was captured from the running site
             shutil.copy(HERE / "shots" / f"{p['id']}.webp", DATA / "t")

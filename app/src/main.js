@@ -21,7 +21,7 @@ if (location.hash.length < 3) { // the poster is the same sky, so line it up wit
   stage.style.backgroundSize = `${size}px`;
   stage.style.backgroundPosition = `${(1 + x) / 2 * innerWidth - size / 2}px ${(1 - y) / 2 * innerHeight - size / 2}px`;
 } else stage.style.backgroundImage = 'none';
-const [data, sky] = await Promise.all(['places', 'sky'].map((n) => fetch(`data/${n}.json`).then((r) => r.json())));
+const [data, sky] = await Promise.all(early); // from index.html
 const places = data.places, byId = {};
 for (const p of places) { p.dist = p.mpc; p.pos = dir(p.ra, p.dec).map((v) => v * p.mpc); p.kind = 'place'; byId[p.id] = p; }
 
@@ -73,7 +73,7 @@ function fit() {
 }
 
 function settle(p) { // limits while a photo is open
-  const [hx, hy] = photos.half(p), S = photos.surveys[p.survey], finest = S ? 58.6 * rad / 2 ** S.order / 512 : 2 * Math.max(hx, hy) / 2400;
+  const [hx, hy] = photos.half(p), S = photos.surveys[p.survey], finest = S ? 58.6 * rad / 2 ** S.order / 512 : 2 * Math.max(hx, hy) / (p.twice ? 3600 : 2400);
   cam.min = Math.min(cam.focal * finest * p.dist / 3, cam.d);
   cam.limit = { at: p.pos, x: hx * p.dist, y: hy * p.dist };
 }

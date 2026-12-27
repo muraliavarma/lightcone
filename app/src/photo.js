@@ -143,23 +143,24 @@ export class Photos {
       c.img.used = this.frame;
       quad(c.img, half, p.id ? 1 : 2, p.black || (p.dark ||= c.img.b.black), c.win);
     }
-    if (!S) return;
+    if (!S && !p.twice) return;
     const see = [-1, -1, 1, 1].map((e, i) => clamp((e - at[i % 2]) / at[2 + i % 2], -half[i % 2], half[i % 2])), w = see[2] - see[0], h = see[3] - see[1];
     if (!(w > 0 && h > 0)) return;
     // big pictures take the server longer, so a quick one comes first (pixels per tangent, for at most this many pixels across)
-    const want = [1000, 2100].map((most) => Math.min(at[2] * v.w / 2, 2 ** S.order * 512 / 58.6 / rad, most / Math.max(w, h)))
-      .find((px) => photo.w / 2 / Math.max(...half) < px * 0.8 && !this.cuts.some((c) => c.px > px * 0.7 && see.every((e, i) => (i < 2 ? c.box[i] <= e + w * 0.01 : c.box[i] >= e - w * 0.01))));
+    const has = photo.w / 2 / Math.max(...half), finest = p.twice ? has * 2 : 2 ** S.order * 512 / 58.6 / rad, want = [1000, 2100].map((most) => Math.min(at[2] * v.w / 2, finest, most / Math.max(w, h)))
+      .find((px) => has < px * 0.8 && !this.cuts.some((c) => c.px > px * 0.7 && see.every((e, i) => (i < 2 ? c.box[i] <= e + w * 0.01 : c.box[i] >= e - w * 0.01))));
     if (!want) return;
     const key = see.map((e) => (e / w).toFixed(3)).join();
     if (key !== this.key) { this.key = key; this.since = now; this.stop?.abort(); }
     if (now - this.since < 250) return this.wake?.();
     this.stop = new AbortController();
-    const box = see.map((e, i) => clamp(e + (i < 2 ? -0.08 : 0.08) * w, -half[i % 2], half[i % 2])); // a little extra, so small moves need nothing new
-    const c = { box, px: want, img: this.image(slice(S.url, p, box, want), this.stop.signal), win: [0, 1].flatMap((i) => (box[i] + box[i + 2]) / 2 / half[i]).concat([0, 1].map((i) => (box[i + 2] - box[i]) / 2 / half[i])) };
+    const box = p.twice ? [-half[0], -half[1], ...half] : see.map((e, i) => clamp(e + (i < 2 ? -0.08 : 0.08) * w, -half[i % 2], half[i % 2])); // a little extra, so small moves need nothing new
+    const c = { box, px: p.twice ? finest : want, img: p.twice ? this.image(`data/p/${p.id}-2x.webp`) : this.image(slice(S.url, p, box, want), this.stop.signal), win: [0, 1].flatMap((i) => (box[i] + box[i + 2]) / 2 / half[i]).concat([0, 1].map((i) => (box[i + 2] - box[i]) / 2 / half[i])) };
     const { cuts, stop } = this;
     cuts.push(c);
     cuts.sort((a, b) => a.px - b.px);
     this.busy = stop;
+    setTimeout(() => { if (this.busy === stop) this.busy = null; }, 2e4); // it may still come, but nobody is waiting for it anymore
     c.img.ready.then(() => { if (this.busy === stop) this.busy = null; if (stop.signal.aborted) cuts.splice(cuts.indexOf(c), 1); this.wake?.(); });
   }
 
@@ -168,7 +169,7 @@ export class Photos {
     const s = Math.tan(p.wide * rad / 2), url = name === 'legacy' // their own server is the quickest, and covers the north too
       ? `https://www.legacysurvey.org/viewer/cutout.jpg?ra=${p.ra.toFixed(6)}&dec=${p.dec.toFixed(6)}&layer=ls-dr${p.dec > 32 ? 9 : 10}&size=512&pixscale=${(p.wide * 3600 / 512).toFixed(4)}`
       : slice(this.surveys[name].url, p, [-s, -s, s, s], 300 / s);
-    const i = this.image(url);
+    const i = this.image(url, AbortSignal.timeout(2e4));
     await i.ready;
     return i.none ? undefined : i.tex && !i.b.torn && i.b.contrast > 14 ? url : null;
   }

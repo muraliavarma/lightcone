@@ -31,7 +31,8 @@ No accounts, analytics, cookies, backend, or generated stand-ins.
 | First light | the whole sky | Planck 2018 |
 
 Phones load a smaller share of the same dots. When you zoom into a photo, sharper pictures stream in from public
-observatory servers. If those are down, the baked-in photos still show.
+observatory servers. If those are down, the baked-in photos still show. Euclid's newest pictures are too slow to stream,
+so the four places that use them bring a sharper copy of their own.
 
 The Atlas ends with an honest list of everything we changed so that you can see it: brightness, sizes and squashed
 clusters.

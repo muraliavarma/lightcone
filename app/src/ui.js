@@ -138,14 +138,14 @@ export class Pins {
         return off < size * 0.42 && p.wide < focus.wide / 3 && Math.abs(p.dist / focus.dist - 1) < 0.35 ? { p, s: off } : null;
       }
       if (home) s = (FAMOUS.indexOf(p.id) + 1 || 60) / 60;
-      else if (p.dist < 0.1 !== cam.out < 0.17 || (cam.out < 2 && p.dist > 1.2)) return null; // first our galaxy, then its family, then everything
+      else if (p.dist < 0.1 !== cam.out < 0.17 || (cam.out < 2.6 && p.dist > 1.2)) return null; // first our galaxy, then its family, then everything
       else s = Math.abs(trail(p.dist) - t) * 3 + (off > cam.d * 1.6 ? 0.5 : 0) + (FAMOUS.includes(p.id) ? 0 : 0.12);
       return { p, s: s - (old.has(p) ? 0.02 : 0) }; // those already up have a slight edge, or they would flicker
     }).filter(Boolean).sort((a, b) => a.s - b.s).map((x) => x.p);
   }
 
-  /** `only`: show just these, instead of the best places around. `quiet`: none of them, as in flight. */
-  update(now, v, cam, { focus, most, avoid, quiet, size, only }) {
+  /** `only`: show just these, instead of the best places around. `quiet`: none of them, as in flight. `hearts`: middles of galaxies in view, which only "You are here" may cover. */
+  update(now, v, cam, { focus, most, avoid, hearts, quiet, size, only }) {
     const spot = (p) => { const q = project(v, p.pos); return q && [q[0] / v.dpr, q[1] / v.dpr - Math.min(90, size(p) * 0.42)]; }; // stand clear of the picture
     if (now > this.next) {
       this.next = now + 180;
@@ -155,7 +155,7 @@ export class Pins {
         const q = spot(p);
         if (!q || pick.length >= most) continue;
         const [w, h] = this.pool.get(p.key || p.id)?.size || guess, box = [q[0] - w / 2, q[1] - h, q[0] + w / 2, q[1]];
-        if (box[0] < 6 || box[2] > v.w / v.dpr - 6 || box[1] < 74 || taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+        if (box[0] < 6 || box[2] > v.w / v.dpr - 6 || box[1] < 74 || (p === this.you ? taken : [...taken, ...hearts]).some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
         taken.push([box[0] - 10, box[1] - 8, box[2] + 10, box[3] + 8]);
         pick.push(p);
       }

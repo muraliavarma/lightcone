@@ -12,7 +12,7 @@ export const STOPS = [
     text: 'You are about a hundred light-years up. The lines are the constellations you know, and from here they fall apart. They were only ever a view from home.' },
   { id: 'milky-way', name: 'The Milky Way', d: 0.04, reach: 0.2, F: at(266.4, -29, 0.0078), yaw: 160, pitch: 10, fit: 0.72, see: ['trifid-lagoon', 'cliffs', 'sagittarius-a'],
     text: 'Our galaxy from outside, where nobody has ever been, so the spiral is an artist’s impression made from Gaia’s measurements. The sparks around us are real: a million stars, measured one by one.' },
-  { id: 'andromeda-and-us', name: 'Andromeda and us', d: 0.97, reach: 5.8, F: at(4.5, 39.6, 0.51), yaw: 140, pitch: 0, fit: 0.93, see: ['andromeda', 'triangulum', 'centaurus-a'],
+  { id: 'andromeda-and-us', name: 'Andromeda and us', d: 0.97, reach: 5.8, F: at(4.5, 39.6, 0.51), yaw: 140, pitch: 0, fit: 1.08, see: ['andromeda', 'triangulum', 'centaurus-a'],
     text: 'Andromeda is falling toward us, and whether we ever collide is a coin toss. We enlarged the galaxies so that you can see them, and ours is an artist’s impression.' },
   { id: 'the-neighborhood', name: 'The neighborhood', d: 34, reach: 60, F: at(187.7, 12.4, 10), yaw: 128, pitch: 12, see: ['sombrero', 'whirlpool', 'treasure-chest'],
     text: 'Every one of these is a galaxy, most of them with billions of stars, hung at its real distance. The crowd is the Virgo Cluster, the nearest big city of galaxies. We live out in its suburbs.' },

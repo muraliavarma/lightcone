@@ -94,7 +94,7 @@ async function visit(t, { speed = 1, jump = false } = {}) {
     const s = STOPS[t.i];
     if (!intro || t.i) sign.stop(t.i);
     to = { F: s.F, d: s.d, yaw: s.yaw, pitch: s.pitch };
-    if (s.fit && gl) { const f = free(); to.d *= clamp(s.fit * cam.focal / Math.min(f.w, f.h), 1, 2); }
+    if (s.fit && gl) { const f = free(); to.d *= clamp(s.fit * cam.focal / Math.min(f.w, f.h), 1, 2.2); }
     if (!t.i && was.pos) to = { F: s.F, d: s.d }; // coming home, keep facing where you came from
   } else if (t.kind === 'sky') to = { F: [0, 0, 0], d: HOME, yaw: t.ra, pitch: t.dec };
   else if (t.view) to = { F: t.pos.map((v) => v * (t.pull ?? 1)), d: t.view, yaw: t.face?.[0] ?? t.ra, pitch: t.face?.[1] ?? t.dec };
@@ -478,7 +478,8 @@ function tick(t) {
   ruler.update(out, stopAt(out));
   circle();
   const s = $('#sign').getBoundingClientRect(), quiet = !!cam.flight, only = now.stars || (now.kind === 'sky' || now.view ? [] : null);
-  pins.update(t, view, cam, { focus: now.kind === 'stop' || now.kind === 'sky' ? null : now, quiet, only, size: (p) => (photos.live.find((l) => l.p === p)?.px || 0) / dpr, most: phone() ? 4 : 8, avoid: [[s.left - 8, s.top - 8, s.right + 8, innerHeight], [0, innerHeight - 100, innerWidth, innerHeight]] });
+  pins.update(t, view, cam, { focus: now.kind === 'stop' || now.kind === 'sky' ? null : now, quiet, only, size: (p) => (photos.live.find((l) => l.p === p)?.px || 0) / dpr, most: phone() ? 4 : 8, avoid: [[s.left - 8, s.top - 8, s.right + 8, innerHeight], [0, innerHeight - 100, innerWidth, innerHeight]],
+    hearts: photos.live.filter((l) => l.p !== now && l.px > 90 * dpr).map(({ x, y, px }) => [x - px / 10, y - px / 10, x + px / 10, y + px / 10].map((e) => e / dpr)) });
   if (!cam.flight) {
     if (now.kind === 'stop' || (now.wide && photoSize() < 46) || (now.view && (cam.d > now.view * 3 || cam.d < now.view / 6)) || (now.kind === 'sky' && cam.out > (now.figure ? 4e-3 : 6e-4))) wander();
     if (aimed && cam.push < 0) {
